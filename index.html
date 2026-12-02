@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f14" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>BiaCraft</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0f14; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #eef2f5; user-select: none; }
+    canvas { display: block; }
+    #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: radial-gradient(ellipse at center, #1c2a36, #070a0e); z-index: 20; }
+    #loading h1, #menu h1 { font-weight: 300; letter-spacing: 0.35em; font-size: 42px; margin: 0; text-transform: uppercase; }
+    #loading-text { opacity: 0.7; font-size: 15px; letter-spacing: 0.05em; }
+    #menu { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: rgba(5, 10, 16, 0.55); backdrop-filter: blur(6px); z-index: 10; }
+    #menu .panel { background: rgba(15, 22, 30, 0.7); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 22px 28px; min-width: 340px; display: flex; flex-direction: column; gap: 14px; }
+    #menu label { display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 14px; }
+    #menu input[type=range] { width: 160px; }
+    #menu select { font: inherit; background: #1b2530; color: inherit; border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; padding: 4px 8px; }
+    button { font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); color: inherit; padding: 10px 18px; }
+    button:hover { background: rgba(255,255,255,0.16); }
+    #play { font-size: 18px; padding: 14px 48px; background: #3d7a4a; border-color: #5aa56a; }
+    #play:hover { background: #4a8f58; }
+    #reset { font-size: 13px; opacity: 0.8; }
+    .keys { font-size: 13px; opacity: 0.75; line-height: 1.7; text-align: center; max-width: 520px; }
+    kbd { background: rgba(255,255,255,0.12); border-radius: 4px; padding: 1px 6px; font-family: inherit; font-size: 12px; }
+    #hud { display: none; pointer-events: none; }
+    #crosshair { position: fixed; left: 50%; top: 50%; width: 20px; height: 20px; transform: translate(-50%, -50%); mix-blend-mode: difference; }
+    #crosshair::before, #crosshair::after { content: ''; position: absolute; background: #fff; }
+    #crosshair::before { left: 9px; top: 2px; width: 2px; height: 16px; }
+    #crosshair::after { top: 9px; left: 2px; height: 2px; width: 16px; }
+    #hotbar { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; padding: 6px; background: rgba(10, 14, 18, 0.45); border-radius: 12px; backdrop-filter: blur(4px); }
+    .slot { width: 58px; height: 58px; border-radius: 9px; border: 2px solid rgba(255,255,255,0.12); position: relative; display: flex; align-items: center; justify-content: center; }
+    .slot.active { border-color: #fff; background: rgba(255,255,255,0.12); }
+    .slot span { position: absolute; top: 2px; left: 5px; font-size: 10px; opacity: 0.6; }
+    .slot img, .islot img { width: 44px; height: 44px; pointer-events: none; }
+    .slot b, .islot b { position: absolute; right: 5px; bottom: 2px; font-size: 13px; font-weight: 600; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+    #inventory { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(4, 8, 12, 0.5); backdrop-filter: blur(3px); z-index: 15; }
+    #inventory .ipanel { background: rgba(20, 27, 35, 0.92); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 18px 22px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+    #inventory h2 { margin: 0; font-size: 15px; font-weight: 500; letter-spacing: 0.08em; opacity: 0.8; display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+    #inventory h2 label { font-size: 13px; letter-spacing: 0; display: flex; gap: 6px; align-items: center; cursor: pointer; }
+    .igrid { display: grid; grid-template-columns: repeat(9, 56px); gap: 5px; }
+    .islot { width: 56px; height: 56px; border-radius: 8px; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.1); position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .islot:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.35); }
+    #inv-bar { margin-top: 6px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); }
+    .crafting { display: flex; gap: 22px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .craft-row { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+    #craft-grid { display: grid; grid-template-columns: repeat(2, 56px); gap: 5px; }
+    .arrow { font-size: 22px; opacity: 0.6; }
+    .islot.out { width: 64px; height: 64px; }
+    .islot.out.ready { border-color: #6fbf73; box-shadow: 0 0 12px rgba(111,191,115,0.35); }
+    .recipes-wrap { flex: 1; min-width: 0; }
+    .recipes-wrap small { font-size: 11px; opacity: 0.55; font-weight: 400; letter-spacing: 0; }
+    #recipes { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; max-height: 170px; min-width: 330px; overflow-y: auto; padding-right: 4px; }
+    .recipe { display: flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 7px; background: rgba(0,0,0,0.3); cursor: pointer; font-size: 12px; border: 1px solid transparent; }
+    .recipe:hover { border-color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.08); }
+    .recipe.off { opacity: 0.38; }
+    .recipe u.furn { background: rgba(230,120,50,0.25); color: #f5b98a; }
+    #recipe-search { width: 100%; margin-top: 8px; font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.18); background: rgba(0,0,0,0.35); color: inherit; outline: none; }
+    #recipe-search:focus { border-color: rgba(255,255,255,0.45); }
+    #recipes-empty { font-size: 12px; opacity: 0.6; padding: 10px 4px; }
+    .furnace { display: flex; align-items: center; gap: 18px; margin-top: 8px; }
+    .fcol { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .flame { width: 18px; height: 22px; position: relative; background: rgba(255,255,255,0.08); border-radius: 50% 50% 40% 40%; overflow: hidden; }
+    .flame i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: linear-gradient(#ffe08a, #ff7a1a 60%, #c0300a); }
+    .fprog { width: 52px; height: 10px; background: rgba(255,255,255,0.1); border-radius: 5px; overflow: hidden; }
+    .fprog i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #e8e8e8, #fff); }
+    .fout .islot { width: 64px; height: 64px; }
+    .fhint { font-size: 11px; opacity: 0.5; margin-top: 8px; }
+    #chest-section { padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .recipe u { text-decoration: none; font-size: 10px; padding: 1px 5px; border-radius: 4px; background: rgba(214,160,90,0.25); color: #f0c890; margin-left: 4px; }
+    .recipe:not(.locked) u { background: rgba(111,191,115,0.2); color: #a9dcaa; }
+    .islot.ghost img { opacity: 0.35; filter: grayscale(0.4); }
+    .slot.dur::after, .islot.dur::after { content: ''; position: absolute; left: 8px; bottom: 5px; height: 3px; border-radius: 2px;
+      width: calc((100% - 16px) * var(--dur)); background: hsl(calc(var(--dur) * 120), 75%, 48%); box-shadow: 0 0 0 1px rgba(0,0,0,0.6); }
+    #mine { position: fixed; left: 50%; top: calc(50% + 22px); transform: translateX(-50%); width: 46px; height: 4px; border-radius: 2px; background: rgba(0,0,0,0.45); display: none; overflow: hidden; }
+    #mine i { display: block; height: 100%; width: 0; background: rgba(255,255,255,0.85); }
+    .recipe .ing { display: flex; align-items: center; gap: 1px; font-weight: 600; }
+    .recipe img { width: 22px; height: 22px; }
+    .recipe i { font-style: normal; opacity: 0.5; }
+    .recipe em { font-style: normal; margin-left: auto; padding-left: 8px; display: flex; flex-direction: column; align-items: flex-end; text-align: right; line-height: 1.2; }
+    .recipe em b { font-weight: 500; opacity: 0.85; }
+    .recipe em small { font-size: 10.5px; opacity: 0.55; }
+    #craft-legend { flex-direction: column; gap: 3px; margin-top: 8px; font-size: 12px; max-width: 230px; }
+    #craft-legend b { font-weight: 600; font-size: 13px; }
+    #craft-legend span { display: flex; align-items: center; gap: 5px; opacity: 0.85; }
+    #craft-legend img { width: 18px; height: 18px; }
+    #craft-legend i { font-style: normal; font-size: 11px; color: #f0c890; }
+    .ihint { font-size: 11px; opacity: 0.55; text-align: center; }
+    #inv-cursor { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 30; display: none; background: none; border: none; }
+    #inv-tip { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 31; display: none; background: rgba(10,14,20,0.95); border: 1px solid rgba(255,255,255,0.2); padding: 3px 8px; border-radius: 5px; font-size: 12px; white-space: nowrap; }
+    #stats { position: fixed; bottom: 92px; left: 50%; transform: translateX(-50%); width: 582px; display: flex; justify-content: space-between; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.7)); }
+    #stats .row { display: flex; gap: 2px; }
+    #food { flex-direction: row-reverse; }
+    .ic { width: 22px; height: 22px; position: relative; background-size: 100% 100%; }
+    .ic i { position: absolute; inset: 0; background-size: 22px 22px; background-repeat: no-repeat; }
+    #hearts .ic i { right: auto; }
+    #food .ic i { left: auto; background-position: right; }
+    #food.low .ic { animation: shake 0.5s infinite; }
+    #food.low .ic:nth-child(2n) { animation-delay: 0.25s; }
+    @keyframes shake { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+    #hearts.flash .ic { filter: brightness(1.8); }
+    #hurt { position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 160px rgba(200,0,0,0.6); opacity: 0; transition: opacity 0.4s; }
+    #hurt.on { opacity: 1; transition: none; }
+    #blockname { position: fixed; bottom: 124px; left: 50%; transform: translateX(-50%); font-size: 15px; text-shadow: 0 1px 3px #000; opacity: 0; }
+    #blockname.fade { animation: fade 2s ease forwards; }
+    @keyframes fade { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
+    #debug { position: fixed; top: 10px; left: 12px; font-size: 12px; font-family: ui-monospace, monospace; text-shadow: 0 1px 2px #000; display: none; }
+    #debug.show { display: block; }
+    #topright { position: fixed; top: 10px; right: 12px; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; pointer-events: none; }
+    #minimap { border-radius: 50%; box-shadow: 0 2px 10px rgba(0,0,0,0.5); margin-bottom: 4px; }
+    #clock { font-size: 14px; text-shadow: 0 1px 3px #000; opacity: 0.85; }
+    #online { font-size: 12px; text-shadow: 0 1px 3px #000; opacity: 0.85; }
+    #chat { position: fixed; left: 14px; bottom: 120px; width: 420px; max-width: 45vw; pointer-events: none; }
+    #chat-log div { font-size: 13px; padding: 2px 8px; margin-top: 2px; background: rgba(0,0,0,0.35); border-radius: 5px; text-shadow: 0 1px 2px #000; width: fit-content; max-width: 100%; transition: opacity 1s; }
+    #chat-log div.old { opacity: 0; }
+    #chat-log.open div.old { opacity: 1; }
+    #chat-input { display: none; pointer-events: auto; width: 100%; margin-top: 6px; font: inherit; font-size: 14px; padding: 7px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3); background: rgba(0,0,0,0.6); color: #fff; outline: none; }
+    #menu .mp h3 { margin: 0; font-weight: 500; font-size: 15px; letter-spacing: 0.06em; }
+    #menu .mp input { font: inherit; background: #1b2530; color: inherit; border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; padding: 4px 8px; width: 220px; }
+    #menu .mp small { font-size: 11px; opacity: 0.6; line-height: 1.5; }
+    #mp-off, #mp-on, #mp-host, #mp-host-off, #mp-host-on, #mp-joinbox { display: flex; flex-direction: column; gap: 10px; }
+    .mp-tabs { display: flex; gap: 0; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; overflow: hidden; }
+    .mp-tabs button { flex: 1; margin: 0; border: 0; border-radius: 0; padding: 7px; font-size: 14px; background: transparent; opacity: 0.65; }
+    .mp-tabs button.on { background: rgba(255,255,255,0.14); opacity: 1; }
+    .mp-ok { color: #7ee07e; font-size: 14px; }
+    #mp-ips { display: flex; flex-direction: column; gap: 6px; }
+    .mp-ip { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #1b2530; border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; padding: 6px 10px; font-family: ui-monospace, monospace; font-size: 15px; user-select: all; }
+    #mp-net { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-top: 1px solid rgba(255,255,255,0.1); border-bottom: 1px solid rgba(255,255,255,0.1); }
+    #mp-net b { font-weight: 500; }
+    #mp-tunnel-box { display: flex; flex-direction: column; gap: 8px; }
+    .mp-row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+    .mp-row a { color: #8fe38f; text-decoration: none; font-size: 14px; }
+    .mp-ip button { margin: 0; padding: 2px 10px; font: 12px system-ui, sans-serif; user-select: none; }
+    .sub { font-size: 15px; opacity: 0.75; letter-spacing: 0.12em; margin-top: -10px; font-style: italic; color: #f7c6e0; }
+    #menu { overflow-y: auto; justify-content: safe center; padding: 16px; }
+    .touch-help, #inv-close { display: none; }
+    /* ---------- tablet/celular ---------- */
+    body.touch canvas { touch-action: none; }
+    body.touch .keys { display: none; }
+    body.touch .touch-help { display: block; font-size: 13px; opacity: 0.8; line-height: 1.8; text-align: center; max-width: 560px; }
+    body.touch #menu input[type=range] { width: 140px; }
+    body.touch #menu input[type=checkbox] { width: 22px; height: 22px; }
+    body.touch #hotbar { pointer-events: auto; touch-action: none; }
+    body.touch #inventory { touch-action: manipulation; }
+    body.touch #inventory .ipanel { max-height: 96vh; overflow-y: auto; position: relative; }
+    body.touch #inv-close { display: block; align-self: flex-end; padding: 8px 18px; font-size: 15px; }
+    body.touch .ihint { display: none; }
+    #touch-ui { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+    #touch-ui button { pointer-events: auto; touch-action: none; -webkit-tap-highlight-color: transparent; border-radius: 50%;
+      background: rgba(10,14,18,0.4); border: 2px solid rgba(255,255,255,0.35); backdrop-filter: blur(3px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; line-height: 1; }
+    #touch-ui button.on { background: rgba(255,255,255,0.35); transform: scale(0.94); }
+    #touch-ui button.lit { background: rgba(247,198,224,0.45); border-color: #f7c6e0; }
+    #touch-ui small { font-size: 10px; opacity: 0.85; margin-top: 3px; }
+    #t-top { position: absolute; top: max(10px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); display: flex; gap: 10px; }
+    #t-top button { width: 50px; height: 50px; font-size: 22px; }
+    #t-actions { position: absolute; right: max(18px, env(safe-area-inset-right)); bottom: 24px; width: 220px; height: 230px; }
+    #t-actions button { position: absolute; width: 62px; height: 62px; font-size: 24px; }
+    #t-actions button.big { width: 84px; height: 84px; font-size: 32px; }
+    #t-actions [data-k=jump] { right: 0; bottom: 0; }
+    #t-actions [data-k=break] { right: 96px; bottom: 30px; }
+    #t-actions [data-k=place] { right: 30px; bottom: 112px; }
+    #t-actions [data-k=down] { right: 120px; bottom: 130px; }
+    #t-stick { position: absolute; left: 130px; bottom: 150px; width: 130px; height: 130px; margin: -65px 0 -65px -65px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.25); background: rgba(10,14,18,0.2); opacity: 0.55; }
+    #t-stick.active { opacity: 1; margin: -65px 0 0 -65px; }
+    #t-stick i { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px; border-radius: 50%; background: rgba(255,255,255,0.45); }
+    body.touch #chat { bottom: 200px; }
+    @media (max-width: 1000px) {
+      body.touch .slot { width: 46px; height: 46px; }
+      body.touch .slot img { width: 34px; height: 34px; }
+      body.touch #stats { width: 474px; bottom: 76px; }
+      body.touch .ic { width: 18px; height: 18px; }
+      body.touch .ic i { background-size: 18px 18px; }
+      body.touch #blockname { bottom: 104px; }
+    }
+    #menu .backup h3 { margin: 0; font-weight: 500; font-size: 15px; letter-spacing: 0.06em; }
+    #menu .backup small { font-size: 12px; opacity: 0.65; line-height: 1.5; max-width: 420px; }
+    .bk-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .bk-row button { flex: 1; white-space: nowrap; }
+    #bk-status.old { color: #ffcf7a; opacity: 1; }
+    #save-warn { position: fixed; top: 12px; left: 50%; transform: translate(-50%, -150%); z-index: 40; max-width: 90vw; padding: 10px 18px;
+      border-radius: 10px; background: rgba(20, 24, 30, 0.95); border: 1px solid rgba(255,255,255,0.25); font-size: 15px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.5); transition: transform 0.3s; pointer-events: none; text-align: center; }
+    #save-warn.on { transform: translate(-50%, 0); }
+    #mode { font-size: 12px; text-shadow: 0 1px 3px #000; opacity: 0.8; }
+    /* ---- tela inicial: título à esquerda, página escolhida à direita, o mundo girando ao fundo ---- */
+    #menu { flex-direction: row; align-items: center; justify-content: center; gap: 40px; padding: 24px; backdrop-filter: blur(2px); background: linear-gradient(90deg, rgba(5,10,16,0.72), rgba(5,10,16,0.25) 60%, rgba(5,10,16,0.45)); }
+    #menu .home { display: flex; flex-direction: column; align-items: center; gap: 16px; min-width: 260px; }
+    #menu .home h1 { font-size: 52px; text-shadow: 0 4px 24px rgba(0,0,0,0.6); }
+    #world-title { font-size: 13px; opacity: 0.8; margin-top: -6px; }
+    #menu-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+    #menu-tabs button { padding: 9px 10px; font-size: 14px; text-align: left; }
+    #menu-tabs button.on { background: rgba(255,255,255,0.22); border-color: rgba(255,255,255,0.5); }
+    #menu-pages { max-height: 92vh; overflow-y: auto; }
+    #menu-pages > .panel { display: none; }
+    #menu-pages > .panel.on { display: flex; }
+    #menu-pages h3 { margin: 0; font-weight: 500; font-size: 15px; letter-spacing: 0.06em; }
+    #menu-pages small { font-size: 12px; opacity: 0.65; line-height: 1.5; max-width: 420px; }
+    #menu-pages input:not([type]), #menu-pages input[type=text] { font: inherit; background: #1b2530; color: inherit; border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; padding: 4px 8px; width: 200px; }
+    #menu .help .keys, #menu .help .touch-help { text-align: left; }
+    #world-list { display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow-y: auto; }
+    .wrow { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 9px; background: rgba(0,0,0,0.3); border: 1px solid transparent; }
+    .wrow.cur { border-color: #6fbf73; }
+    .wrow div { flex: 1; } .wrow b { display: block; font-weight: 500; } .wrow small { font-size: 11px; }
+    .wrow button { padding: 5px 10px; font-size: 12px; }
+    #new-world { display: flex; flex-direction: column; gap: 10px; }
+    #new-world summary { cursor: pointer; padding: 8px 0; }
+    #new-world[open] { display: flex; } #new-world > *:not(summary) { margin-top: 10px; }
+    #char-preview { width: 220px; height: 220px; align-self: center; border-radius: 12px; background: radial-gradient(circle at 50% 40%, rgba(255,255,255,0.12), rgba(0,0,0,0.25)); }
+    .look-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; }
+    .look-row input[type=color] { width: 48px; height: 28px; border: 0; background: none; padding: 0; cursor: pointer; }
+    .swatches { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; max-width: 230px; }
+    .swatches i { width: 24px; height: 24px; border-radius: 50%; cursor: pointer; border: 2px solid rgba(255,255,255,0.25); }
+    .swatches i.on { border-color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,0.4); }
+    @media (max-width: 900px) { #menu { flex-direction: column; overflow-y: auto; justify-content: flex-start; } #menu .home h1 { font-size: 38px; } }
+    #banner { position: fixed; top: 64px; left: 50%; transform: translate(-50%, -10px); max-width: 80vw; padding: 10px 18px; border-radius: 12px; background: rgba(12,18,24,0.85); border: 1px solid rgba(255,255,255,0.15); font-size: 15px; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s; z-index: 12; }
+    #banner.on { opacity: 1; transform: translate(-50%, 0); }
+    /* ---- missões ---- */
+    #quest { position: fixed; top: 10px; left: 12px; display: flex; gap: 10px; align-items: center; max-width: 330px; padding: 8px 12px; background: rgba(10,14,18,0.55); border-radius: 10px; font-size: 13px; pointer-events: auto; cursor: pointer; backdrop-filter: blur(3px); }
+    #quest img { width: 30px; height: 30px; } #quest span { font-size: 22px; }
+    #quest b { font-weight: 600; } #quest em { font-style: normal; color: #a9dcaa; margin-left: 4px; }
+    #quest small { display: block; opacity: 0.75; font-size: 12px; line-height: 1.35; margin-top: 2px; }
+    #debug.show ~ #quest { top: 34px; }
+    body.touch #quest { top: 72px; max-width: 300px; }
+    body.touch #quest-list { top: 140px; }
+    #quest-list { position: fixed; top: 70px; left: 12px; width: 380px; max-height: 70vh; overflow-y: auto; display: none; padding: 12px 14px; background: rgba(12,17,23,0.9); border-radius: 12px; font-size: 13px; pointer-events: auto; z-index: 6; }
+    #quest-list.open { display: block; }
+    #quest-list h3 { margin: 0 0 8px; font-weight: 500; } #quest-list h3 small { opacity: 0.6; }
+    #quest-list div { display: flex; gap: 8px; padding: 5px 0; border-top: 1px solid rgba(255,255,255,0.07); opacity: 0.6; }
+    #quest-list div.cur { opacity: 1; } #quest-list div.done { opacity: 0.85; } #quest-list div.done i { color: #7ee07e; }
+    #quest-list i { font-style: normal; width: 14px; } #quest-list small { display: block; opacity: 0.7; font-size: 11.5px; }
+    #quest-list p { font-size: 11px; opacity: 0.5; margin: 8px 0 0; }
+    /* ---- ar embaixo d'água, armadura, sono, morte, caixa de texto ---- */
+    #air { position: fixed; bottom: 128px; left: 50%; transform: translateX(10px); display: none; gap: 2px; }
+    #air i { width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, #7fc8ff 45%, #2a6fb0); box-shadow: 0 1px 2px rgba(0,0,0,0.5); }
+    #air i.pop { opacity: 0.15; }
+    #armor-ic { position: fixed; bottom: 104px; left: calc(50% - 280px); width: 26px; height: 26px; display: none; background-size: contain; filter: drop-shadow(0 1px 2px #000); }
+    #sleep { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity 1.2s; z-index: 8; }
+    #sleep.on { opacity: 0.92; }
+    #death { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: rgba(90,10,10,0.55); backdrop-filter: blur(3px); z-index: 18; }
+    #death.on { display: flex; }
+    #death h2 { font-size: 40px; font-weight: 400; margin: 0; letter-spacing: 0.08em; }
+    #death button { font-size: 18px; padding: 12px 40px; background: #3d7a4a; border-color: #5aa56a; }
+    #death small { opacity: 0.7; }
+    #ask { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.4); z-index: 19; }
+    #ask.on { display: flex; }
+    #ask .box { background: rgba(20,27,35,0.96); border: 1px solid rgba(255,255,255,0.15); border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; min-width: 320px; }
+    #ask input { font: inherit; font-size: 16px; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); background: #0e151c; color: inherit; }
+    #ask .box div { display: flex; gap: 8px; justify-content: flex-end; }
+  </style>
+</head>
+<body>
+  <div id="loading">
+    <h1>BiaCraft</h1>
+    <div class="sub">o mundo da Beatriz</div>
+    <div id="loading-text">Carregando…</div>
+  </div>
+
+  <div id="menu">
+    <div class="home">
+      <h1>BiaCraft</h1>
+      <div class="sub">o mundo da Beatriz</div>
+      <div id="world-title"></div>
+      <button id="play">Jogar</button>
+      <nav id="menu-tabs">
+        <button data-page="worlds">🌍 Mundos</button>
+        <button data-page="char">🧑 Personagem</button>
+        <button data-page="mp">👥 Multijogador</button>
+        <button data-page="opts">⚙️ Opções</button>
+        <button data-page="backup">💾 Cópia do mundo</button>
+        <button data-page="help">❔ Controles</button>
+      </nav>
+    </div>
+    <div id="menu-pages">
+      <div class="panel" data-page="opts">
+        <h3>Opções</h3>
+        <label>Distância de visão <input id="rd" type="range" min="3" max="24" step="1" /></label>
+      <label>Tipo de mundo <select id="worldtype"></select></label>
+      <label>Tamanho dos blocos <select id="scale"></select></label>
+      <label>Sombras <input id="shadows" type="checkbox" /></label>
+      <label>Mostrar mão <input id="hand" type="checkbox" /></label>
+      <label>Volume <input id="volume" type="range" min="0" max="1" step="0.05" /></label>
+      <label>Brilho (bloom) <input id="bloom" type="checkbox" /></label>
+        <label>Música <input id="music" type="range" min="0" max="1" step="0.05" /></label>
+        <label>Monstros à noite <select id="difficulty"><option value="normal">Sim (normal)</option><option value="peaceful">Não (pacífico)</option></select></label>
+        <button id="reset">Recomeçar este mundo</button>
+      </div>
+      <div class="panel" data-page="worlds">
+        <h3>Mundos</h3>
+        <div id="world-list"></div>
+        <details id="new-world">
+          <summary>➕ Novo mundo</summary>
+          <label>Nome <input id="nw-name" maxlength="30" placeholder="Meu mundo" /></label>
+          <label>Tipo <select id="nw-type"></select></label>
+          <label>Tamanho dos blocos <select id="nw-scale"><option value="0.5">50 cm</option><option value="1">1 m (clássico)</option><option value="0.25">25 cm (pesado)</option></select></label>
+          <label>Semente <input id="nw-seed" placeholder="(aleatória)" /></label>
+          <small>A semente decide como o mundo nasce: a mesma semente sempre gera o mesmo mundo.</small>
+          <button id="nw-create">Criar e entrar</button>
+        </details>
+      </div>
+      <div class="panel" data-page="char">
+        <h3>Seu personagem</h3>
+        <div id="char-preview"></div>
+        <div class="look-row"><span>Camisa</span><input type="color" id="look-shirt" /></div>
+        <div class="look-row"><span>Calça</span><input type="color" id="look-pants" /></div>
+        <div class="look-row"><span>Pele</span><div class="swatches" id="look-skin"></div></div>
+        <div class="look-row"><span>Cabelo</span><div class="swatches" id="look-hair"></div></div>
+        <label>Penteado <select id="look-hairStyle"></select></label>
+        <label>Chapéu <select id="look-hat"></select></label>
+        <small>No multijogador, os outros veem você assim.</small>
+      </div>
+      <div class="panel backup" data-page="backup">
+      <h3>Seu mundo</h3>
+      <small>Guarde uma cópia fora do navegador. Se os dados do navegador forem apagados, é só carregar a cópia.</small>
+      <div class="bk-row">
+        <button id="bk-save">💾 Salvar cópia do mundo</button>
+        <button id="bk-share" style="display:none">📤 Enviar cópia</button>
+        <button id="bk-load">📂 Carregar cópia</button>
+      </div>
+      <small id="bk-status"></small>
+      <input id="bk-file" type="file" style="display:none" />
+    </div>
+      <div class="panel mp" data-page="mp">
+      <h3>Multijogador</h3>
+      <div id="mp-off">
+        <label>Seu nome <input id="mp-name" maxlength="20" placeholder="Jogador" /></label>
+        <div class="mp-tabs">
+          <button id="mp-tab-host" class="on">Hospedar</button>
+          <button id="mp-tab-join">Entrar num jogo</button>
+        </div>
+        <div id="mp-host">
+          <div id="mp-host-off">
+            <small>Para hospedar, deixe o servidor do jogo aberto neste computador: no terminal, dentro da pasta do jogo, rode
+              <kbd>npm start</kbd>. O jogo do navegador não consegue abrir o servidor sozinho.</small>
+            <button id="mp-check">Verificar de novo</button>
+          </div>
+          <div id="mp-host-on" style="display:none">
+            <div class="mp-ok">✓ Servidor ligado</div>
+            <small>Passe este endereço para os amigos na mesma rede Wi-Fi. Eles abrem no navegador, digitam o nome e clicam em <b>Entrar</b> (o IP já vem preenchido):</small>
+            <div id="mp-ips"></div>
+            <div id="mp-net">
+              <b>🌐 Amigos em outra casa</b>
+              <small>Cria um link que funciona de qualquer lugar (enquanto este computador estiver com o jogo aberto).</small>
+              <button id="mp-tunnel">Criar link para a internet</button>
+              <div id="mp-tunnel-box" style="display:none">
+                <div class="mp-ip"><span id="mp-tunnel-url"></span><button id="mp-tunnel-copy">Copiar</button></div>
+                <div class="mp-row"><a id="mp-tunnel-wa" target="_blank" rel="noopener">📱 Mandar no WhatsApp</a><button id="mp-tunnel-stop">Desligar link</button></div>
+              </div>
+              <small id="mp-tunnel-msg"></small>
+            </div>
+            <button id="mp-host-go">Começar a hospedar</button>
+          </div>
+        </div>
+        <div id="mp-joinbox" style="display:none">
+          <label>IP do anfitrião <input id="mp-ip" placeholder="192.168.0.15" /></label>
+          <button id="mp-join">Entrar</button>
+          <small id="mp-join-msg">Peça o IP para quem está hospedando.</small>
+        </div>
+      </div>
+      <div id="mp-on" style="display:none">
+        <div id="mp-status"></div>
+        <button id="mp-leave">Sair do multijogador</button>
+      </div>
+    </div>
+      <div class="panel help" data-page="help">
+        <h3>Controles</h3>
+        <div class="touch-help">
+      <b>Esquerda:</b> arraste para andar · <b>Direita:</b> arraste para olhar · ⛏️ segure para quebrar · 🧱 colocar / usar mesa / comer (segure)<br />
+      🎒 inventário · 🕊️ voar · 🏃 correr · 🎥 câmera · ☰ menu · toque na barra de baixo para escolher o bloco
+    </div>
+    <div class="keys">
+      <kbd>W A S D</kbd> mover · <kbd>Espaço</kbd> pular/nadar · <kbd>Shift</kbd> correr · <kbd>F</kbd> voar (Espaço/Shift sobe/desce) · <kbd>M</kbd> mapa<br />
+      <kbd>Clique esq.</kbd> (segurar) quebrar · <kbd>Clique dir.</kbd> colocar / usar mesa / comer (segurar) · <kbd>Clique meio</kbd> copiar bloco · <kbd>1–9</kbd>/<kbd>roda</kbd> escolher<br />
+      <kbd>E</kbd> inventário · <kbd>Enter</kbd> chat (multijogador) · <kbd>V</kbd> câmera (1ª pessoa / trás / frente) · <kbd>T</kbd> avançar hora · <kbd>P</kbd> pausar o tempo · <kbd>F3</kbd> informações · <kbd>Esc</kbd> menu
+    </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="inventory">
+    <div class="ipanel">
+      <div id="inv-palette-wrap" style="display:none">
+        <h2>Blocos (criativo)</h2>
+        <div class="igrid" id="inv-palette" style="margin-top:8px"></div>
+      </div>
+      <div class="crafting">
+        <div id="craft-panel">
+          <h2 id="craft-title">Fabricação</h2>
+          <div class="craft-row"><div id="craft-grid"></div><span class="arrow">➜</span><div id="craft-out"></div></div>
+          <div id="craft-legend" style="display:none"></div>
+        </div>
+        <div id="furnace-panel" style="display:none">
+          <h2>Fornalha</h2>
+          <div class="furnace">
+            <div class="fcol"><div id="f-in"></div><div class="flame"><i id="f-flame"></i></div><div id="f-fuel"></div></div>
+            <div class="fprog"><i id="f-prog"></i></div>
+            <div id="f-out" class="fout"></div>
+          </div>
+          <div class="fhint">em cima: o que assar · embaixo: combustível</div>
+        </div>
+        <div class="recipes-wrap">
+          <h2>Receitas <small>clique: fabricar · Shift: o máximo</small></h2>
+          <input id="recipe-search" type="search" placeholder="🔍 Pesquisar: ex. picareta, tocha, carne…" autocomplete="off" spellcheck="false" />
+          <div id="recipes"></div>
+          <div id="recipes-empty" style="display:none">Nenhuma receita encontrada.</div>
+        </div>
+      </div>
+      <div id="chest-section" style="display:none">
+        <h2>Baú</h2>
+        <div class="igrid" id="chest-grid" style="margin-top:8px"></div>
+      </div>
+      <button id="inv-close">✕ Fechar</button>
+      <h2>Inventário <label><input id="inv-creative" type="checkbox" /> Modo criativo</label></h2>
+      <div class="igrid" id="inv-main"></div>
+      <div class="igrid" id="inv-bar"></div>
+      <div class="ihint">Clique: pegar/soltar · Botão direito: metade/um · Shift+clique: mover entre barra e mochila · Clique direito numa mesa de trabalho: grade 3×3 · E: fechar</div>
+    </div>
+  </div>
+  <div class="islot" id="inv-cursor"><img draggable="false" alt=""><b></b></div>
+  <div id="inv-tip"></div>
+
+  <div id="save-warn"></div>
+  <div id="banner"></div>
+  <div id="death"><h2>Você desmaiou!</h2><p id="death-why"></p><button id="respawn">Acordar</button><small>Seus itens continuam com você.</small></div>
+  <div id="ask"><div class="box"><b id="ask-title"></b><input id="ask-input" maxlength="80" autocomplete="off" /><div><button id="ask-ok">OK</button><button id="ask-cancel">Cancelar</button></div></div></div>
+  <div id="hud">
+    <div id="crosshair"></div>
+    <div id="mine"><i></i></div>
+    <div id="hurt"></div>
+    <div id="stats"><div class="row" id="hearts"></div><div class="row" id="food"></div></div>
+    <div id="hotbar"></div>
+    <div id="blockname"></div>
+    <div id="debug"></div>
+    <div id="topright">
+      <canvas id="minimap"></canvas>
+      <div id="clock"></div>
+      <div id="mode"></div>
+      <div id="online"></div>
+    </div>
+    <div id="quest"></div>
+    <div id="quest-list"></div>
+    <div id="air"></div>
+    <div id="armor-ic" title="Armadura"></div>
+    <div id="sleep"></div>
+    <div id="chat"><div id="chat-log"></div><input id="chat-input" maxlength="200" autocomplete="off" placeholder="Mensagem… (Enter envia, Esc cancela)" /></div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
