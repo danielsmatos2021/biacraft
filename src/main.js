@@ -669,6 +669,7 @@ async function main() {
       } catch { /* servidor desligado */ }
     }
     $('#mp-host-off').style.display = hostInfo ? 'none' : 'flex';
+    $('#mp-host-site').style.display = !hostInfo && location.protocol === 'https:' ? '' : 'none';
     $('#mp-host-on').style.display = hostInfo ? 'flex' : 'none';
     if (!hostInfo) return;
     pollTunnel();
