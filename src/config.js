@@ -73,3 +73,6 @@ export function createWorld({ name, seed: sd, type, scale }) {
   saveWorlds(list);
   openWorld(id);
 }
+
+// endereço do jogo publicado (GitHub Pages)
+export const SITE_URL = 'https://danielsmatos2021.github.io/biacraft/';

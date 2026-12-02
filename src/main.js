@@ -20,7 +20,7 @@ import { Net, RemotePlayers } from './net.js';
 import { CS as CHUNK } from './world.js';
 import { blockIcon } from './icons.js';
 import { makeTextureSet } from './textures.js';
-import { S, SCALE_OPTIONS, setScale, WORLD_TYPES, WORLD_TYPE, setWorldType, SAVE_SUFFIX, WORLD_SEED, WORLD, listWorlds, saveWorlds, createWorld, openWorld, currentWorldId, isMainWorld } from './config.js';
+import { S, SCALE_OPTIONS, setScale, WORLD_TYPES, WORLD_TYPE, setWorldType, SAVE_SUFFIX, WORLD_SEED, WORLD, listWorlds, saveWorlds, createWorld, openWorld, currentWorldId, isMainWorld, SITE_URL } from './config.js';
 import { ItemDrops } from './drops.js';
 import { Weather } from './weather.js';
 import { Music } from './music.js';
@@ -80,6 +80,12 @@ async function main() {
 
   // ---------- Multijogador: ?server=ws://host:8787/ws&name=Ana ----------
   const params = new URLSearchParams(location.search);
+  // vindo do site publicado para o servidor da rede de casa: traz a aparência junto
+  if (params.get('look')) {
+    try { localStorage.setItem('voxel-realista-look', JSON.stringify(normLook(JSON.parse(params.get('look'))))); } catch { /* */ }
+  }
+  // para onde voltar ao sair do multijogador (só o próprio site publicado)
+  const backUrl = (params.get('back') || '').startsWith(SITE_URL) ? params.get('back') : location.pathname;
   let net = null, welcome = null;
   if (params.get('server')) {
     setStatus('Conectando ao servidor…');
@@ -90,7 +96,7 @@ async function main() {
       if (welcome.name) net.name = welcome.name; // o servidor pode ter numerado um nome repetido
     } catch (e) {
       setStatus('Erro: ' + e.message + ' — ');
-      const a = document.createElement('a'); a.href = location.pathname; a.textContent = 'voltar ao modo solo'; a.style.color = '#9cf';
+      const a = document.createElement('a'); a.href = backUrl; a.textContent = 'voltar ao modo solo'; a.style.color = '#9cf';
       $('#loading-text').appendChild(a);
       return;
     }
@@ -635,7 +641,13 @@ async function main() {
   const go = (hostPort) => {
     const name = $('#mp-name').value.trim() || 'Jogador';
     try { localStorage.setItem('voxel-realista-name', name); localStorage.setItem('voxel-realista-host', hostPort); } catch { /* */ }
-    location.href = `${location.pathname}?server=${encodeURIComponent(wsUrl(hostPort))}&name=${encodeURIComponent(name)}`;
+    const q = `?server=${encodeURIComponent(wsUrl(hostPort))}&name=${encodeURIComponent(name)}`;
+    // página https (site publicado) não pode abrir ws:// na rede de casa: abre o jogo servido pelo anfitrião
+    if (location.protocol === 'https:' && wsUrl(hostPort).startsWith('ws:') && !/^(localhost|127\.0\.0\.1):/.test(hostPort)) {
+      location.href = `http://${hostPort}/${q}&look=${encodeURIComponent(JSON.stringify(loadLook()))}&back=${encodeURIComponent(location.origin + location.pathname)}`;
+      return;
+    }
+    location.href = location.pathname + q;
   };
   const setTab = (t) => {
     $('#mp-tab-host').classList.toggle('on', t === 'host');
@@ -681,7 +693,12 @@ async function main() {
   const isLocalHost = ['localhost', '127.0.0.1'].includes(location.hostname);
   let openedFromHost = location.port === String(GAME_PORT) && !isLocalHost;
   try { $('#mp-ip').value = openedFromHost ? location.hostname : (localStorage.getItem('voxel-realista-host') || '').replace(/:8787$/, ''); } catch { /* */ }
-  if (!net && !isLocalHost && /^https?:$/.test(location.protocol)) {
+  // link do app: ?join=algo.trycloudflare.com
+  if (!net && params.get('join')) {
+    openedFromHost = true;
+    $('#mp-ip').value = params.get('join');
+    setTimeout(() => { setTab('join'); showPage('mp'); $('#mp-join-msg').textContent = 'Você abriu o link de um jogo. Digite seu nome e clique em Entrar.'; });
+  } else if (!net && !isLocalHost && /^https?:$/.test(location.protocol)) {
     fetch('/info', { cache: 'no-store' }).then((r) => r.json()).then((j) => {
       if (!j.craft) return;
       openedFromHost = true;
@@ -703,7 +720,9 @@ async function main() {
     $('#mp-tunnel-msg').textContent = j.error ? '⚠️ ' + j.error : on ? 'Mande o link: quem abrir digita o nome e clica em Entrar.' : '';
     if (on) {
       $('#mp-tunnel-url').textContent = j.url;
-      $('#mp-tunnel-wa').href = 'https://wa.me/?text=' + encodeURIComponent(`Vem jogar BiaCraft comigo! Abra: ${j.url}`);
+      const app = `${SITE_URL}?join=${new URL(j.url).host}`;
+      $('#mp-tunnel-app').textContent = app;
+      $('#mp-tunnel-wa').href = 'https://wa.me/?text=' + encodeURIComponent(`Vem jogar BiaCraft comigo! Abra: ${j.url}\n(se já tem o app BiaCraft: ${app})`);
     }
     clearTimeout(tunnelPoll);
     if (j.state === 'starting') tunnelPoll = setTimeout(pollTunnel, 1500);
@@ -711,6 +730,7 @@ async function main() {
   const pollTunnel = () => fetch(tunnelBase() + '/tunnel', { cache: 'no-store' }).then((r) => r.json()).then(showTunnel).catch(() => {});
   $('#mp-tunnel').addEventListener('click', () => fetch(tunnelBase() + '/tunnel/start', { method: 'POST' }).then((r) => r.json()).then(showTunnel).catch((e) => { $('#mp-tunnel-msg').textContent = '⚠️ ' + e.message; }));
   $('#mp-tunnel-stop').addEventListener('click', () => fetch(tunnelBase() + '/tunnel/stop', { method: 'POST' }).then((r) => r.json()).then(showTunnel));
+  $('#mp-tunnel-app-copy').addEventListener('click', () => navigator.clipboard?.writeText($('#mp-tunnel-app').textContent).then(() => { $('#mp-tunnel-app-copy').textContent = 'Copiado!'; setTimeout(() => { $('#mp-tunnel-app-copy').textContent = 'Copiar'; }, 1500); }));
   $('#mp-tunnel-copy').addEventListener('click', () => navigator.clipboard?.writeText($('#mp-tunnel-url').textContent).then(() => { $('#mp-tunnel-copy').textContent = 'Copiado!'; setTimeout(() => { $('#mp-tunnel-copy').textContent = 'Copiar'; }, 1500); }));
   const tryJoin = () => {
     const hp = parseHost($('#mp-ip').value);
@@ -721,11 +741,11 @@ async function main() {
   $('#mp-ip').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') tryJoin(); });
   $('#mp-name').addEventListener('keydown', (e) => e.stopPropagation());
   if (!net) setTab(openedFromHost ? 'join' : 'host');
-  $('#mp-leave').addEventListener('click', () => { location.href = location.pathname; });
+  $('#mp-leave').addEventListener('click', () => { location.href = backUrl; });
   if (net) {
     $('#mp-off').style.display = 'none'; $('#mp-on').style.display = 'flex';
     const hp = params.get('server').replace(/^wss?:\/\//, '').replace(/\/ws$/, '').replace(/:8787$/, '');
-    $('#mp-status').textContent = isHost && isLocalHost ? `Você é o anfitrião, jogando como ${net.name}.` : `Conectado a ${hp.replace(/:8787$/, '')} como ${net.name}`;
+    $('#mp-status').textContent = isHost && (isLocalHost || /^localhost(:|$)/.test(hp)) ? `Você é o anfitrião, jogando como ${net.name}.` : `Conectado a ${hp.replace(/:8787$/, '')} como ${net.name}`;
     for (const id of ['#worldtype', '#scale', '#reset']) $(id).disabled = true;
   }
   const wtSel = $('#worldtype');

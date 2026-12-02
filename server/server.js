@@ -125,12 +125,28 @@ process.on('SIGINT', () => process.exit());
 // só o próprio computador pode ligar/desligar o túnel
 const isLocal = (req) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress) && !req.headers['cf-connecting-ip'];
 
+// páginas que podem controlar o servidor pelo navegador do anfitrião: o próprio jogo e o site publicado
+const SITE_ORIGINS = ['https://danielsmatos2021.github.io'];
+const trustedOrigin = (o) => !o || SITE_ORIGINS.includes(o) || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
+
 const server = http.createServer((req, res) => {
   const url = decodeURIComponent((req.url || '/').split('?')[0]);
+  // pré-checagem do Chrome quando um site https (GitHub Pages) chama o servidor em localhost
+  if (req.method === 'OPTIONS') {
+    const o = req.headers.origin;
+    res.writeHead(trustedOrigin(o) ? 204 : 403, trustedOrigin(o) ? {
+      'access-control-allow-origin': o || '*',
+      'access-control-allow-methods': 'GET, POST',
+      'access-control-allow-private-network': 'true',
+      'access-control-max-age': '600',
+    } : {});
+    res.end();
+    return;
+  }
   if (url.startsWith('/tunnel')) {
     const head = { 'content-type': 'application/json', 'access-control-allow-origin': '*' };
     if (url === '/tunnel/start' || url === '/tunnel/stop') {
-      if (req.method !== 'POST' || !isLocal(req)) { res.writeHead(403, head); res.end('{"error":"só no computador do anfitrião"}'); return; }
+      if (req.method !== 'POST' || !isLocal(req) || !trustedOrigin(req.headers.origin && req.headers.origin !== `http://${req.headers.host}` ? req.headers.origin : null)) { res.writeHead(403, head); res.end('{"error":"só no computador do anfitrião"}'); return; }
       if (url === '/tunnel/start') startTunnel(); else stopTunnel();
     }
     res.writeHead(200, head);
