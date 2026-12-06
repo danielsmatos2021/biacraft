@@ -136,7 +136,8 @@ function stopTunnel() {
 process.on('exit', stopTunnel);
 process.on('SIGINT', () => process.exit());
 // só o próprio computador pode ligar/desligar o túnel
-const isLocal = (req) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress) && !req.headers['cf-connecting-ip'];
+// pedido do próprio computador (não vale o que chega por túnel ou por proxy, como o Nginx do servidor)
+const isLocal = (req) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress) && !req.headers['cf-connecting-ip'] && !req.headers['x-forwarded-for'] && !req.headers['x-real-ip'];
 
 // páginas que podem controlar o servidor pelo navegador do anfitrião: o próprio jogo e o site publicado
 const SITE_ORIGINS = ['https://danielsmatos2021.github.io'];

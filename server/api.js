@@ -19,10 +19,18 @@ export function corsHeaders(req, siteOrigins) {
   };
 }
 
+// IP de quem chamou; atrás de um proxy no próprio servidor (Nginx/Caddy em 127.0.0.1) vale o X-Real-IP/X-Forwarded-For
+const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
+export function clientIp(req) {
+  const sock = req.socket.remoteAddress || '?';
+  if (!LOOPBACK.has(sock)) return sock;
+  const fwd = req.headers['cf-connecting-ip'] || req.headers['x-real-ip'] || String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  return fwd || sock;
+}
 // limite de tentativas de login/cadastro por IP
 const hits = new Map();
 function rateLimit(req, key, max, windowMs) {
-  const ip = req.headers['cf-connecting-ip'] || req.socket.remoteAddress || '?';
+  const ip = clientIp(req);
   const k = key + '|' + ip;
   const now = Date.now();
   const list = (hits.get(k) || []).filter((t) => now - t < windowMs);
