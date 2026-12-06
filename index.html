@@ -41,7 +41,8 @@
     .slot img, .islot img { width: 44px; height: 44px; pointer-events: none; }
     .slot b, .islot b { position: absolute; right: 5px; bottom: 2px; font-size: 13px; font-weight: 600; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
     #inventory { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(4, 8, 12, 0.5); backdrop-filter: blur(3px); z-index: 15; }
-    #inventory .ipanel { background: rgba(20, 27, 35, 0.92); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 18px 22px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+    #inventory .ipanel { background: rgba(20, 27, 35, 0.92); border: 1px solid rgba(255,255,255,0.12); border-radius: 14px; padding: 18px 22px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); max-height: 96vh; overflow-y: auto; box-sizing: border-box; position: relative; }
+    #inv-palette { max-height: min(260px, 32vh); overflow-y: auto; padding-right: 6px; overscroll-behavior: contain; }
     #inventory h2 { margin: 0; font-size: 15px; font-weight: 500; letter-spacing: 0.08em; opacity: 0.8; display: flex; justify-content: space-between; align-items: center; gap: 24px; }
     #inventory h2 label { font-size: 13px; letter-spacing: 0; display: flex; gap: 6px; align-items: center; cursor: pointer; }
     .igrid { display: grid; grid-template-columns: repeat(9, 56px); gap: 5px; }
@@ -185,6 +186,8 @@
     .bk-row { display: flex; gap: 8px; flex-wrap: wrap; }
     .bk-row button { flex: 1; white-space: nowrap; }
     #bk-status.old { color: #ffcf7a; opacity: 1; }
+    #treasure { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 12; display: none; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 20px; background: rgba(0,0,0,0.45); color: #ffe08a; font-weight: 600; pointer-events: none; }
+    #treasure b { display: inline-block; font-size: 20px; }
     #save-warn { position: fixed; top: 12px; left: 50%; transform: translate(-50%, -150%); z-index: 40; max-width: 90vw; padding: 10px 18px;
       border-radius: 10px; background: rgba(20, 24, 30, 0.95); border: 1px solid rgba(255,255,255,0.25); font-size: 15px;
       box-shadow: 0 8px 30px rgba(0,0,0,0.5); transition: transform 0.3s; pointer-events: none; text-align: center; }
@@ -251,6 +254,12 @@
     #death small { opacity: 0.7; }
     #ask { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.4); z-index: 19; }
     #ask.on { display: flex; }
+    #paint { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,0.4); z-index: 19; }
+    #paint.on { display: flex; }
+    #paint .box { background: rgba(20,27,35,0.96); border: 1px solid rgba(255,255,255,0.15); border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+    #paint .sw { display: grid; grid-template-columns: repeat(6, 54px); gap: 10px; }
+    #paint .sw button { width: 54px; height: 54px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.25); padding: 0; cursor: pointer; }
+    #paint .sw button.on { border-color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,0.35); }
     #ask .box { background: rgba(20,27,35,0.96); border: 1px solid rgba(255,255,255,0.15); border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; min-width: 320px; }
     #ask input { font: inherit; font-size: 16px; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); background: #0e151c; color: inherit; }
     #ask .box div { display: flex; gap: 8px; justify-content: flex-end; }
@@ -259,14 +268,14 @@
 <body>
   <div id="loading">
     <h1>BiaCraft</h1>
-    <div class="sub">o mundo da Beatriz</div>
+    <div class="sub">construa o seu mundo, bloco por bloco</div>
     <div id="loading-text">Carregando…</div>
   </div>
 
   <div id="menu">
     <div class="home">
       <h1>BiaCraft</h1>
-      <div class="sub">o mundo da Beatriz</div>
+      <div class="sub">construa o seu mundo, bloco por bloco</div>
       <div id="world-title"></div>
       <button id="play">Jogar</button>
       <nav id="menu-tabs">
@@ -326,6 +335,13 @@
       </div>
       <small id="bk-status"></small>
       <input id="bk-file" type="file" style="display:none" />
+      <h3 style="margin-top:6px">☁️ Nuvem</h3>
+      <small>Guarde o mundo na sua conta para jogar em outro aparelho ou recuperar se este se perder.</small>
+      <div class="bk-row">
+        <button id="cl-save">☁️ Salvar na nuvem</button>
+        <button id="cl-load">⬇️ Baixar da nuvem</button>
+      </div>
+      <small id="cl-status">…</small>
     </div>
       <div class="panel mp" data-page="mp">
       <h3>Multijogador</h3>
@@ -431,8 +447,10 @@
   <div id="inv-tip"></div>
 
   <div id="save-warn"></div>
+  <div id="treasure"></div>
   <div id="banner"></div>
   <div id="death"><h2>Você desmaiou!</h2><p id="death-why"></p><button id="respawn">Acordar</button><small>Seus itens continuam com você.</small></div>
+  <div id="paint"><div class="box"><b>🎨 Escolha a cor do pincel</b><div class="sw" id="paint-sw"></div><button id="paint-close">Fechar</button></div></div>
   <div id="ask"><div class="box"><b id="ask-title"></b><input id="ask-input" maxlength="80" autocomplete="off" /><div><button id="ask-ok">OK</button><button id="ask-cancel">Cancelar</button></div></div></div>
   <div id="hud">
     <div id="crosshair"></div>

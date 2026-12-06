@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <title>BiaCraft · Admin</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0b0f14; color: #eef2f5; font: 14px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.07); padding: 6px 12px; }
+    button:hover { background: rgba(255,255,255,0.14); }
+    button.primary { background: #3d7a4a; border-color: #5aa56a; }
+    button.danger { border-color: rgba(255,110,110,0.5); color: #ffb3b3; }
+    button:disabled { opacity: 0.5; cursor: wait; }
+    input, select { background: #0e151c; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; padding: 7px 10px; }
+    header { display: flex; align-items: center; gap: 16px; padding: 14px 24px; border-bottom: 1px solid rgba(255,255,255,0.08); background: #0f161e; position: sticky; top: 0; z-index: 2; }
+    header h1 { font-size: 18px; font-weight: 600; margin: 0; letter-spacing: 0.08em; }
+    header nav { display: flex; gap: 4px; }
+    header nav button { border: 0; background: transparent; opacity: 0.65; }
+    header nav button.on { background: rgba(255,255,255,0.1); opacity: 1; }
+    header .who { margin-left: auto; opacity: 0.7; font-size: 13px; display: flex; gap: 10px; align-items: center; }
+    main { padding: 20px 24px 60px; max-width: 1280px; margin: 0 auto; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 22px; }
+    .card { background: #121b24; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px 16px; }
+    .card b { display: block; font-size: 26px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .card span { font-size: 12px; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.05em; }
+    .bar { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+    .bar input[type=search] { flex: 1; min-width: 220px; }
+    table { width: 100%; border-collapse: collapse; background: #121b24; border-radius: 12px; overflow: hidden; }
+    th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid rgba(255,255,255,0.06); vertical-align: middle; }
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.6; font-weight: 500; background: #0f161e; }
+    td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    tr:last-child td { border-bottom: 0; }
+    td small { display: block; opacity: 0.6; }
+    .badge { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: 12px; white-space: nowrap; }
+    .b-paid { background: #1f4d2b; color: #a6f0b6; } .b-released { background: #1e3d5c; color: #a9d4ff; }
+    .b-trial { background: #4d4119; color: #ffe08a; } .b-expired { background: #4d2a19; color: #ffbf8a; }
+    .b-blocked { background: #5c1e1e; color: #ffb3b3; } .b-admin { background: #3e2a5c; color: #d6b8ff; }
+    .b-approved { background: #1f4d2b; color: #a6f0b6; } .b-rejected, .b-cancelled, .b-refunded, .b-charged_back { background: #5c1e1e; color: #ffb3b3; }
+    .b-in_process, .b-pending, .b-authorized { background: #4d4119; color: #ffe08a; }
+    .acts { display: flex; gap: 6px; flex-wrap: wrap; }
+    .acts button { padding: 4px 9px; font-size: 12px; }
+    .empty { text-align: center; padding: 30px; opacity: 0.6; }
+    #login { max-width: 360px; margin: 12vh auto; background: #121b24; border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 26px; display: flex; flex-direction: column; gap: 12px; }
+    #login h1 { margin: 0 0 6px; font-size: 22px; text-align: center; }
+    #login label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+    .msg { min-height: 1.2em; color: #ff8f8f; text-align: center; }
+    #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1f2b37; border: 1px solid rgba(255,255,255,0.15); padding: 9px 18px; border-radius: 10px; display: none; z-index: 5; }
+    .muted { opacity: 0.6; }
+    @media (max-width: 800px) { .hide-sm { display: none; } main { padding: 14px; } }
+  </style>
+</head>
+<body>
+  <form id="login" style="display:none" novalidate>
+    <h1>BiaCraft · Admin</h1>
+    <label>E-mail <input name="email" type="email" autocomplete="email" /></label>
+    <label>Senha <input name="password" type="password" autocomplete="current-password" /></label>
+    <button class="primary" type="submit">Entrar</button>
+    <div class="msg"></div>
+    <small class="muted" style="text-align:center">Ainda não tem conta? Crie pelo <a href="./" style="color:#9cf">jogo</a> (“Criar conta”) usando o e-mail de admin e depois entre aqui.</small>
+  </form>
+
+  <div id="app" style="display:none">
+    <header>
+      <h1>BIACRAFT · ADMIN</h1>
+      <nav><button data-tab="users" class="on">Usuários</button><button data-tab="payments">Pagamentos</button></nav>
+      <div class="who"><span id="me"></span><a href="./" style="color:#9cf">abrir o jogo</a><button id="logout">Sair</button></div>
+    </header>
+    <main>
+      <div class="cards" id="cards"></div>
+      <section id="tab-users">
+        <div class="bar">
+          <input type="search" id="q" placeholder="Buscar por nome ou e-mail…" />
+          <select id="filter">
+            <option value="">Todos</option>
+            <option value="paid">Pagos</option>
+            <option value="released">Liberados pelo admin</option>
+            <option value="trial">Em teste</option>
+            <option value="expired">Teste acabou (sem pagar)</option>
+            <option value="blocked">Bloqueados</option>
+            <option value="admin">Admins</option>
+          </select>
+          <button id="reload">↻ Atualizar</button>
+        </div>
+        <table>
+          <thead><tr><th>Jogador</th><th>Situação</th><th class="hide-sm">Tempo jogado</th><th class="hide-sm">Cadastro</th><th class="hide-sm">Último acesso</th><th>Ações</th></tr></thead>
+          <tbody id="users"></tbody>
+        </table>
+      </section>
+      <section id="tab-payments" style="display:none">
+        <table>
+          <thead><tr><th>Data</th><th>Jogador</th><th>Valor</th><th>Situação</th><th class="hide-sm">Cartão</th><th class="hide-sm">ID Mercado Pago</th><th></th></tr></thead>
+          <tbody id="payments"></tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+  <div id="toast"></div>
+  <script type="module" src="./src/admin.js"></script>
+</body>
+</html>

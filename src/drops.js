@@ -22,11 +22,11 @@ export class ItemDrops {
 
   _mesh(id) {
     const def = BLOCKS[id];
-    if (ITEMS[id] || def.cross || def.custom) {
+    if (ITEMS[id] || def.cross || def.custom || def.shape) {
       let m = this.mats.get(id);
       if (!m) {
         let map;
-        if (ITEMS[id] || def.custom) { map = new THREE.TextureLoader().load(blockIcon(id)); map.colorSpace = THREE.SRGBColorSpace; }
+        if (ITEMS[id] || def.custom || def.shape) { map = new THREE.TextureLoader().load(blockIcon(id)); map.colorSpace = THREE.SRGBColorSpace; }
         else map = makeTextureSet(def.faces[0]).map;
         m = new THREE.MeshStandardMaterial({ map, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.8 });
         this.mats.set(id, m);
@@ -35,7 +35,7 @@ export class ItemDrops {
     }
     let mats = this.mats.get(id);
     if (!mats) {
-      mats = def.faces.map((k) => { const t = makeTextureSet(k); return new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, roughness: 0.9 }); });
+      mats = def.faces.map((k) => { const t = makeTextureSet(k); return new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, roughness: 0.9, ...(def.tint ? { color: new THREE.Color(...def.tint) } : {}) }); });
       this.mats.set(id, mats);
     }
     return new THREE.Mesh(this.boxGeo, mats);

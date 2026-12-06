@@ -1,0 +1,14 @@
+{
+  "id": "aracaju",
+  "name": "Aracaju",
+  "west": -37.1132,
+  "east": -36.9759,
+  "south": -11.0128,
+  "north": -10.8681,
+  "width": 1501,
+  "height": 1600,
+  "landStep": 1,
+  "waterStep": 1,
+  "source": "Terrain Tiles (AWS Open Data: SRTM, GMTED, ETOPO1…)",
+  "water": "OpenStreetMap (ODbL), via Overpass API"
+}

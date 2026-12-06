@@ -1,0 +1,13 @@
+{
+  "id": "rio",
+  "name": "Rio de Janeiro",
+  "west": -43.82,
+  "east": -43.02,
+  "south": -23.1,
+  "north": -22.7,
+  "width": 3907,
+  "height": 2106,
+  "landStep": 5,
+  "waterStep": 2,
+  "source": "Terrain Tiles (AWS Open Data: SRTM, GMTED, ETOPO1…)"
+}

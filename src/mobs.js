@@ -1,4 +1,4 @@
-// Animais: vaca, porco, ovelha e galinha. Modelos orgânicos (esferas/cápsulas deformadas),
+// Animais: vaca, porco, ovelha, galinha, cachorro e gato (que podem virar bichos de estimação). Modelos orgânicos (esferas/cápsulas deformadas),
 // física simples contra os voxels, IA de vagar/pastar/fugir e sons.
 import * as THREE from 'three';
 import { B, BLOCKS } from './blocks.js';
@@ -195,6 +195,45 @@ const BUILD = {
     add(head, sphere(0.011), dark, 0.05, 0.04, 0.05); add(head, sphere(0.011), dark, -0.05, 0.04, 0.05);
     return { root, body, head, tail, legs: body.userData.legs, mats: [feat] };
   },
+  // cachorro e gato: cor sorteada; podem ser domados com carne
+  dog() {
+    const col = [0x8a5a32, 0xc9a165, 0x2a2320, 0xe8e2d6, 0x6b4a33][Math.floor(Math.random() * 5)];
+    const fur = std({ color: col, roughness: 0.9 });
+    const dark = std({ color: 0x1a1412, roughness: 0.4 });
+    const root = new THREE.Group();
+    const body = new THREE.Group(); root.add(body);
+    add(body, capsule(0.15, 0.36, 14), fur, 0, 0.42, 0, Math.PI / 2);
+    for (const [x, z] of [[0.09, 0.18], [-0.09, 0.18], [0.09, -0.18], [-0.09, -0.18]]) leg(body, fur, x, 0.34, z, 0.045, 0.24);
+    const tail = new THREE.Group(); tail.position.set(0, 0.5, -0.32); body.add(tail);
+    add(tail, capsule(0.025, 0.2, 6), fur, 0, 0.08, -0.06, -0.7);
+    const head = new THREE.Group(); head.position.set(0, 0.6, 0.3); body.add(head);
+    add(head, sphere(0.13, 0.95, 0.9, 1), fur, 0, 0, 0.02);
+    add(head, sphere(0.07, 0.9, 0.75, 1.3), fur, 0, -0.04, 0.14);  // focinho
+    add(head, sphere(0.025), dark, 0, -0.02, 0.23);                  // nariz
+    add(head, sphere(0.018), dark, 0.06, 0.04, 0.1); add(head, sphere(0.018), dark, -0.06, 0.04, 0.1);
+    add(head, sphere(0.05, 0.5, 1.3, 0.8), fur, 0.11, 0.02, -0.01, 0, 0, -0.35);  // orelhas caídas
+    add(head, sphere(0.05, 0.5, 1.3, 0.8), fur, -0.11, 0.02, -0.01, 0, 0, 0.35);
+    return { root, body, head, tail, legs: body.userData.legs, mats: [fur] };
+  },
+  cat() {
+    const col = [0xe08a3c, 0x8a8a90, 0x22201e, 0xf0ece4, 0xb07a4a][Math.floor(Math.random() * 5)];
+    const fur = std({ color: col, roughness: 0.9 });
+    const dark = std({ color: 0x1a1412, roughness: 0.4 });
+    const eye = std({ color: 0x9fdc5a, roughness: 0.2 });
+    const root = new THREE.Group();
+    const body = new THREE.Group(); root.add(body);
+    add(body, capsule(0.1, 0.28, 12), fur, 0, 0.3, 0, Math.PI / 2);
+    for (const [x, z] of [[0.06, 0.13], [-0.06, 0.13], [0.06, -0.13], [-0.06, -0.13]]) leg(body, fur, x, 0.24, z, 0.03, 0.17);
+    const tail = new THREE.Group(); tail.position.set(0, 0.34, -0.22); body.add(tail);
+    add(tail, capsule(0.02, 0.3, 6), fur, 0, 0.14, -0.04, -0.3);
+    const head = new THREE.Group(); head.position.set(0, 0.42, 0.2); body.add(head);
+    add(head, sphere(0.095, 1.05, 0.9, 0.95), fur, 0, 0, 0.02);
+    add(head, sphere(0.015), dark, 0, -0.02, 0.11);
+    add(head, sphere(0.018), eye, 0.04, 0.02, 0.085); add(head, sphere(0.018), eye, -0.04, 0.02, 0.085);
+    add(head, new THREE.ConeGeometry(0.035, 0.07, 4), fur, 0.055, 0.09, 0, 0, 0, -0.25);  // orelhas em pé
+    add(head, new THREE.ConeGeometry(0.035, 0.07, 4), fur, -0.055, 0.09, 0, 0, 0, 0.25);
+    return { root, body, head, tail, legs: body.userData.legs, mats: [fur] };
+  },
   // Sombra: vulto escuro e magro, olhos brilhando; aparece no escuro e se desfaz ao sol
   shade() {
     const dark = std({ color: 0x0c0a14, roughness: 0.55, transparent: true, opacity: 0.9 });
@@ -233,14 +272,16 @@ const SPECIES = {
   pig: { hp: 10, speed: 1.2, w: 0.35, h: 0.9, legLen: 0.25, weight: 2, herd: [2, 3], drops: () => [[I.MEAT, rndi(1, 3)]] },
   sheep: { hp: 8, speed: 1.0, w: 0.4, h: 1.15, legLen: 0.45, weight: 3, herd: [2, 4], drops: () => [[B.WOOL, rndi(1, 2)]] },
   chicken: { hp: 4, speed: 0.9, w: 0.2, h: 0.6, legLen: 0.16, weight: 2, herd: [2, 4], drops: () => [[I.FEATHER, rndi(0, 2)]] },
+  dog: { hp: 12, speed: 1.6, w: 0.22, h: 0.75, legLen: 0.24, weight: 0.6, herd: [1, 2], pet: true, drops: () => [] },
+  cat: { hp: 8, speed: 1.5, w: 0.16, h: 0.52, legLen: 0.17, weight: 0.5, herd: [1, 1], pet: true, drops: () => [] },
   // monstros (weight 0: não nascem em bandos de dia)
   shade: { hp: 14, speed: 2.4, w: 0.28, h: 1.9, legLen: 0.78, weight: 0, herd: [1, 1], hostile: true, dmg: 2, burns: true, drops: () => [[I.COAL, rndi(0, 2)]] },
   mud: { hp: 10, speed: 2.2, w: 0.4, h: 0.72, legLen: 0.3, weight: 0, herd: [1, 1], hostile: true, dmg: 1, hop: true, drops: () => [[I.IRON_INGOT, Math.random() < 0.3 ? 1 : 0], [I.SEEDS, rndi(0, 2)]] },
 };
 // o que cada animal come (dar comida = ele fica apaixonado; dois apaixonados perto têm um filhote)
-const FOODS = { cow: [I.WHEAT], sheep: [I.WHEAT], pig: [I.WHEAT, I.APPLE], chicken: [I.SEEDS] };
+const FOODS = { cow: [I.WHEAT], sheep: [I.WHEAT], pig: [I.WHEAT, I.APPLE], chicken: [I.SEEDS], dog: [I.MEAT, I.COOKED_MEAT], cat: [I.MEAT, I.COOKED_MEAT] };
 export const likesFood = (type, id) => !!FOODS[type]?.includes(id);
-const TYPES = Object.keys(SPECIES);
+const TYPES = ['cow', 'pig', 'sheep', 'chicken', 'shade', 'mud', 'dog', 'cat']; // ordem fixa: o índice vai pela rede
 const rnd = (a, b) => a + Math.random() * (b - a);
 const rndi = (a, b) => Math.floor(rnd(a, b + 1));
 const angDiff = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
@@ -327,14 +368,121 @@ export class Mobs {
   }
 
   // dar comida a um animal; retorna true se ele aceitou
+  // cachorro/gato: retorna 'tame' (domou), 'try' (comeu mas ainda não confia), 'mp' (no multijogador só o anfitrião)
   feed(mob, itemId) {
     if (mob.dead || mob.spec.hostile || !likesFood(mob.type, itemId)) return false;
+    if (mob.spec.pet) {
+      if (mob.pet) { mob.hp = mob.spec.hp; mob.love = 3; return true; }
+      if (!this.authority) return 'mp';
+      mob.love = 2;
+      return Math.random() < 0.5 ? 'tame' : 'try';
+    }
     if (mob.grow < 1) { mob.grow = Math.min(1, mob.grow + 0.15); return true; } // filhote cresce mais rápido
     if (mob.love > 0 || mob.loveCd > 0) return false;
     if (!this.authority) { if (this.net) this.net.send({ t: 'mobfeed', id: mob.id, item: itemId }); mob.love = 20; return true; }
     mob.love = 20;
     return true;
   }
+  // ---- bichos de estimação ----
+  tame(m, name) {
+    m.pet = true; m.name = name || (m.type === 'dog' ? 'Totó' : 'Mimi'); m.sit = false;
+    m.state = 'idle'; m.love = 4;
+    this._nameTag(m);
+    this.audio.animal(m.type, 1);
+    if (this.onPetsChanged) this.onPetsChanged();
+  }
+  togglePetSit(m) { m.sit = !m.sit; m.vel.x = m.vel.z = 0; if (this.onPetsChanged) this.onPetsChanged(); return m.sit; }
+  _nameTag(m) {
+    if (m.tag) { this.scene.remove(m.tag); m.tag.material.map.dispose(); }
+    const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+    const g = c.getContext('2d');
+    g.font = 'bold 34px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const w = Math.min(250, g.measureText(m.name).width + 28);
+    g.fillStyle = 'rgba(0,0,0,0.45)'; g.beginPath(); g.roundRect(128 - w / 2, 8, w, 48, 18); g.fill();
+    g.fillStyle = '#fff'; g.fillText(m.name, 128, 33);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    m.tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthWrite: false, transparent: true }));
+    m.tag.scale.set(1.0, 0.25, 1);
+    this.scene.add(m.tag);
+  }
+  // dados para salvar / recriar
+  petsData() {
+    const r = (v) => Math.round(v * 100) / 100;
+    const live = this.list.filter((m) => m.pet && !m.dead).map((m) => ({ type: m.type, name: m.name, sit: !!m.sit, x: r(m.pos.x), y: r(m.pos.y), z: r(m.pos.z), color: m.mats[0].color.getHex() }));
+    return [...live, ...(this.pendingPets || [])];
+  }
+  loadPets(arr) { this.pendingPets = Array.isArray(arr) ? arr.filter((p) => SPECIES[p.type]?.pet) : []; }
+  _spawnPet(p, x, y, z) {
+    const m = new Mob(p.type, x, y, z, this.newId());
+    if (p.color != null) m.mats[0].color.setHex(p.color);
+    m.pet = true; m.name = p.name; m.sit = !!p.sit;
+    this._nameTag(m);
+    this.scene.add(m.root);
+    this.list.push(m);
+    return m;
+  }
+  // chão livre perto de um ponto (metros), ou null
+  _standNear(x, y, z) {
+    for (let k = 0; k < 12; k++) {
+      const a = Math.random() * Math.PI * 2, d = 1 + Math.random() * 1.5;
+      const nx = x + Math.cos(a) * d, nz = z + Math.sin(a) * d;
+      for (let dy = 2; dy >= -3; dy -= S) {
+        const ny = Math.floor((y + dy) / S) * S;
+        if (this.solid(nx, ny - S * 0.5, nz) && !this.solid(nx, ny + 0.1, nz) && !this.solid(nx, ny + 0.6, nz)) return [nx, ny, nz];
+      }
+    }
+    return null;
+  }
+  _updatePending(player) {
+    if (!this.pendingPets?.length || !this.authority) return;
+    const loaded = (x, z) => !!this.world.getChunk(Math.floor(x / S / 16), Math.floor(z / S / 16))?.mesh;
+    for (let i = this.pendingPets.length - 1; i >= 0; i--) {
+      const p = this.pendingPets[i];
+      let spot = null;
+      if (loaded(p.x, p.z) && Math.hypot(p.x - player.pos.x, p.z - player.pos.z) < 80) spot = [p.x, p.y, p.z];
+      else if (!p.sit && loaded(player.pos.x, player.pos.z)) spot = this._standNear(player.pos.x, player.pos.y, player.pos.z);
+      if (!spot) continue;
+      this._spawnPet(p, ...spot);
+      this.pendingPets.splice(i, 1);
+    }
+  }
+  // segue o dono; sentado fica parado; o cachorro defende o dono dos monstros
+  petThink(m, dt, player) {
+    m.attackT -= dt;
+    const d = Math.hypot(player.pos.x - m.pos.x, player.pos.z - m.pos.z), dy = Math.abs(player.pos.y - m.pos.y);
+    m.lookAt = false;
+    let speed = 0;
+    if (m.sit) { m.state = 'idle'; m.grazing = false; }
+    else {
+      const foe = m.type === 'dog' && this.list.find((o) => o.spec.hostile && !o.dead && o.pos.distanceTo(player.pos) < 10 && o.pos.distanceTo(m.pos) < 14);
+      if (foe) {
+        m.state = 'chase';
+        m.want = Math.atan2(foe.pos.x - m.pos.x, foe.pos.z - m.pos.z);
+        speed = m.spec.speed * 2.6;
+        if (foe.pos.distanceTo(m.pos) < 0.9 + foe.spec.w && m.attackT <= 0) { m.attackT = 0.8; this.hit(foe, 4, m.pos); this.audio.animal('dog', 1); }
+      } else if (d > 26 || dy > 10) {
+        // ficou longe: aparece perto do dono
+        const spot = this._standNear(player.pos.x, player.pos.y, player.pos.z);
+        if (spot) { m.pos.set(...spot); m.vel.set(0, 0, 0); }
+      } else if (d > 3) {
+        m.state = 'follow';
+        m.want = Math.atan2(player.pos.x - m.pos.x, player.pos.z - m.pos.z);
+        speed = m.spec.speed * (d > 7 ? 3.2 : 1.8);
+      } else {
+        m.timer -= dt;
+        if (m.timer <= 0) { m.timer = rnd(2, 5); m.state = Math.random() < 0.3 ? 'walk' : 'idle'; m.want = m.heading + rnd(-1.5, 1.5); }
+        if (m.state === 'walk') speed = m.spec.speed * 0.6;
+        m.lookAt = m.state === 'idle';
+        if (m.lookAt) m.lookYaw = angDiff(m.heading, Math.atan2(player.pos.x - m.pos.x, player.pos.z - m.pos.z));
+      }
+    }
+    m.heading += angDiff(m.heading, m.want) * Math.min(1, dt * 5);
+    const tx = Math.sin(m.heading) * speed, tz = Math.cos(m.heading) * speed;
+    const acc = m.onGround ? 8 : 1;
+    m.vel.x += (tx - m.vel.x) * Math.min(1, dt * acc);
+    m.vel.z += (tz - m.vel.z) * Math.min(1, dt * acc);
+  }
+
   _hearts(m) {
     if (!m.heartSprite) {
       const c = document.createElement('canvas'); c.width = c.height = 64;
@@ -483,6 +631,7 @@ export class Mobs {
   // killer: id do jogador remoto que bateu (recebe os itens pela rede)
   hit(mob, dmg, from, killer = null) {
     if (mob.dead) return;
+    if (mob.pet) { mob.love = 2; return; } // bicho de estimação não se machuca
     mob.hurt = 0.35;
     if (!this.authority) {
       // quem decide é o anfitrião; aqui só o retorno imediato
@@ -529,13 +678,20 @@ export class Mobs {
         if (this.list.length < this.cap) this.spawnHerd(p.x, p.z, 30, 60);
       }
     }
+    this._updatePending(player);
     for (let i = this.list.length - 1; i >= 0; i--) {
       const m = this.list[i];
       const dist = Math.hypot(m.pos.x - px, m.pos.z - pz);
+      if (m.pet && this.authority && !m.dead) {
+        // sentado e muito longe: guarda para recriar quando o dono voltar
+        if (m.sit && dist > 95) { this.pendingPets = this.pendingPets || []; this.pendingPets.push(this.petsData().find((p) => p.name === m.name && p.type === m.type)); this.remove(i); continue; }
+        if (m.pos.y < -10) { const sp = this._standNear(player.pos.x, player.pos.y, player.pos.z); if (sp) m.pos.set(...sp); }
+      }
+      if (m.tag) { m.tag.visible = !m.dead; m.tag.position.set(m.pos.x, m.pos.y + m.spec.h * m.scale + 0.22, m.pos.z); }
       // jogador mais próximo (para olhar e para sumir quando todos se afastam)
       let near = player.pos, nd = dist;
       for (const o of others) { const d = Math.hypot(m.pos.x - o.x, m.pos.z - o.z); if (d < nd) { nd = d; near = o; } }
-      if (m.dead > 1.2 || (this.authority && (nd > (m.spec.hostile ? 64 : 95) || m.pos.y < -10))) { this.remove(i); continue; }
+      if (m.dead > 1.2 || (this.authority && !m.pet && (nd > (m.spec.hostile ? 64 : 95) || m.pos.y < -10))) { this.remove(i); continue; }
       // corações de apaixonado
       if (m.heartSprite || m.love > 0) {
         const hs = this._hearts(m);
@@ -558,6 +714,7 @@ export class Mobs {
         const c = this.world.getChunk(Math.floor(m.pos.x / S / 16), Math.floor(m.pos.z / S / 16));
         if (!c || !c.mesh) continue;
         if (m.spec.hostile) this.hunt(m, dt, players);
+        else if (m.pet) this.petThink(m, dt, player);
         else { this.think(m, dt, { pos: near }, nd); if (m.love > 0) this.breed(m); }
         this.physics(m, dt);
         this.animate(m, dt);
@@ -578,6 +735,8 @@ export class Mobs {
   remove(i) {
     const m = this.list[i];
     this.scene.remove(m.root);
+    if (m.tag) { this.scene.remove(m.tag); m.tag.material.map.dispose(); }
+    if (m.heartSprite) this.scene.remove(m.heartSprite);
     m.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
     for (const mat of m.mats) mat.dispose();
     this.list.splice(i, 1);
@@ -707,6 +866,16 @@ export class Mobs {
     const bob = Math.abs(Math.cos(m.phase)) * 0.025 * gait * (m.type === 'chicken' ? 1.5 : 1);
     m.root.position.set(m.pos.x, m.pos.y + m.stepY + bob, m.pos.z);
     m.root.rotation.y = m.heading;
+    // sentado: corpo inclinado para trás, pernas de trás dobradas
+    const sitK = m.sit ? 1 : 0;
+    m.sitK = (m.sitK || 0) + (sitK - (m.sitK || 0)) * Math.min(1, dt * 6);
+    if (m.spec.pet) {
+      m.body.rotation.x = -0.45 * m.sitK;
+      m.root.position.y -= m.spec.legLen * 0.35 * m.sitK;
+      if (L.length === 4 && m.sitK > 0.01) { L[2].rotation.x = L[3].rotation.x = 1.2 * m.sitK; L[0].rotation.x = L[1].rotation.x = 0.4 * m.sitK; }
+      // rabo abanando quando feliz
+      if (m.tail && m.pet && !m.sit) m.tail.rotation.y = Math.sin(performance.now() / 90) * 0.5;
+    }
     // cabeça: pastar / ciscar / olhar o jogador
     const grazing = m.state === 'idle' && m.grazing;
     m.graze += ((grazing ? 1 : 0) - m.graze) * Math.min(1, dt * 3);

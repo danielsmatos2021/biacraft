@@ -1,0 +1,14 @@
+{
+  "id": "belem",
+  "name": "Belém",
+  "west": -48.5477,
+  "east": -48.413,
+  "south": -1.4966,
+  "north": -1.3519,
+  "width": 1499,
+  "height": 1600,
+  "landStep": 1,
+  "waterStep": 1,
+  "source": "Terrain Tiles (AWS Open Data: SRTM, GMTED, ETOPO1…)",
+  "water": "OpenStreetMap (ODbL), via Overpass API"
+}

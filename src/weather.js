@@ -43,12 +43,44 @@ export class Weather {
 
   set(state) {
     if (!WEATHER_NAMES[state] || state === this.state) return;
+    // a chuva parou: arco-íris por um minuto e meio (aparece só de dia, do lado oposto ao sol)
+    if (state === 'clear' && this.state !== 'clear') this.rainbowT = 90;
     this.state = state;
     if (this.onChange) this.onChange(state);
   }
   get target() { return this.state === 'storm' ? 1 : this.state === 'rain' ? 0.65 : 0; }
   // escuro o bastante para monstros aparecerem de dia?
   get dark() { return this.state === 'storm' && this.k > 0.8; }
+
+  // arco-íris: meia-lua colorida longe, oposta ao sol, que some devagar
+  _rainbow(dt, cam) {
+    if (!this.rainbow) {
+      const g = new THREE.RingGeometry(70, 82, 64, 6, 0, Math.PI);
+      const cols = [[0.9, 0.2, 0.2], [0.98, 0.55, 0.15], [0.98, 0.9, 0.2], [0.3, 0.8, 0.3], [0.25, 0.5, 0.95], [0.55, 0.3, 0.85]];
+      const pos = g.attributes.position, c = new Float32Array(pos.count * 3);
+      for (let i = 0; i < pos.count; i++) {
+        const r = Math.hypot(pos.getX(i), pos.getY(i));
+        const k = Math.min(5, Math.max(0, Math.floor(((82 - r) / 12) * 6)));
+        c.set(cols[k], i * 3);
+      }
+      g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+      this.rainbow = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+      this.rainbow.frustumCulled = false; this.rainbow.renderOrder = -1;
+      this.scene.add(this.rainbow);
+    }
+    const sd = this.env.sunDir;
+    const day = sd && sd.y > 0.05;
+    this.rainbowT = Math.max(0, (this.rainbowT || 0) - dt);
+    const want = this.rainbowT > 0 && day && this.state === 'clear' ? Math.min(1, this.rainbowT / 15) * 0.42 : 0;
+    const m = this.rainbow.material;
+    m.opacity += (want - m.opacity) * Math.min(1, dt * 0.8);
+    this.rainbow.visible = m.opacity > 0.01;
+    if (this.rainbow.visible) {
+      const dx = -(sd?.x || 1), dz = -(sd?.z || 0), l = Math.hypot(dx, dz) || 1;
+      this.rainbow.position.set(cam.x + (dx / l) * 160, cam.y - 20, cam.z + (dz / l) * 160);
+      this.rainbow.lookAt(cam.x, cam.y - 20, cam.z);
+    }
+  }
 
   // altura (m) do primeiro bloco que segura a chuva na coluna
   ceiling(x, z, fromY) {
@@ -93,6 +125,9 @@ export class Weather {
     this.cols.clear(); // o mundo muda; recalcula as colunas a cada quadro (só as usadas)
 
     const showRain = amount > 0.02 && !snowy, showSnow = amount > 0.02 && snowy;
+    // para o resto do jogo: está chovendo / nevando forte aqui?
+    this.raining = showRain && amount > 0.3; this.snowing = showSnow && amount > 0.3;
+    this._rainbow(dt, cam);
     this.rain.visible = showRain; this.snow.visible = showSnow;
     const active = Math.floor(N * Math.min(1, amount));
     if (showRain || showSnow) {

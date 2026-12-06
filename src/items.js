@@ -14,6 +14,8 @@ export const I = {
   SEEDS: 122, WHEAT: 123, BREAD: 124, HOE: 125, CRYSTAL: 126,
   CRYSTAL_PICKAXE: 127, CRYSTAL_AXE: 128, CRYSTAL_SHOVEL: 129, CRYSTAL_SWORD: 130,
   LEATHER_ARMOR: 131, IRON_ARMOR: 132, CRYSTAL_ARMOR: 133, APPLE: 134,
+  GOLD_INGOT: 135, MELON_SLICE: 136, PUMPKIN_PIE: 137, MUSHROOM_STEW: 138, GOLDEN_APPLE: 139,
+  BOW: 140, ARROW: 141, CROSSBOW: 142, SPEAR: 143, BRUSH: 144, TREASURE_MAP: 145, BOAT: 146, MINECART: 147,
 };
 
 export const TIERS = {
@@ -40,11 +42,28 @@ ITEMS[I.WHEAT] = { name: 'Trigo', icon: 'wheat' };
 ITEMS[I.BREAD] = { name: 'Pão', icon: 'bread' };
 ITEMS[I.APPLE] = { name: 'Maçã', icon: 'apple' };
 ITEMS[I.CRYSTAL] = { name: 'Cristal', icon: 'crystal' };
+ITEMS[I.GOLD_INGOT] = { name: 'Barra de ouro', icon: 'ingot', gold: true };
+ITEMS[I.MELON_SLICE] = { name: 'Fatia de melancia', icon: 'melon_slice' };
+ITEMS[I.PUMPKIN_PIE] = { name: 'Torta de abóbora', icon: 'pie' };
+ITEMS[I.MUSHROOM_STEW] = { name: 'Sopa de cogumelos', icon: 'stew', maxStack: 16 };
+ITEMS[I.GOLDEN_APPLE] = { name: 'Maçã dourada', icon: 'apple', gold: true, maxStack: 16 };
 ITEMS[I.HOE] = { name: 'Enxada', icon: 'hoe', maxStack: 1, durability: 120 };
 // armaduras: vestir = botão direito com ela na mão; protect = parte do dano que ela segura
 ITEMS[I.LEATHER_ARMOR] = { name: 'Armadura de couro', icon: 'armor', armor: 'leather', protect: 0.25, color: '#8a5a32', maxStack: 1 };
 ITEMS[I.IRON_ARMOR] = { name: 'Armadura de ferro', icon: 'armor', armor: 'iron', protect: 0.5, color: '#c9ced4', maxStack: 1 };
 ITEMS[I.CRYSTAL_ARMOR] = { name: 'Armadura de cristal', icon: 'armor', armor: 'crystal', protect: 0.7, color: '#5fe0e6', maxStack: 1 };
+// armas: arco e besta atiram flechas (botão direito / "colocar"); a lança bate forte de perto
+// ranged: dano da flecha, velocidade (m/s) e intervalo entre tiros (s)
+ITEMS[I.BOW] = { name: 'Arco', icon: 'bow', maxStack: 1, durability: 200, ranged: { dmg: 6, speed: 30, cooldown: 0.7 } };
+ITEMS[I.CROSSBOW] = { name: 'Besta', icon: 'crossbow', maxStack: 1, durability: 320, ranged: { dmg: 9, speed: 42, cooldown: 1.2 } };
+ITEMS[I.ARROW] = { name: 'Flecha', icon: 'arrow' };
+// pincel: botão direito num bloco pinta com a cor escolhida; apontando para o céu, escolhe a cor
+ITEMS[I.BRUSH] = { name: 'Pincel', icon: 'brush', maxStack: 1, durability: 400 };
+// aventura: mapa do tesouro (botão direito: marca um X perto), barco (botão direito na água) e carrinho (no trilho)
+ITEMS[I.TREASURE_MAP] = { name: 'Mapa do tesouro', icon: 'tmap', maxStack: 16 };
+ITEMS[I.BOAT] = { name: 'Barco', icon: 'boat', maxStack: 1 };
+ITEMS[I.MINECART] = { name: 'Carrinho', icon: 'minecart', maxStack: 1 };
+ITEMS[I.SPEAR] = { name: 'Lança', icon: 'spear', maxStack: 1, durability: 250, weapon: 7 };
 const tool = (id, kind, tier) => {
   const t = TIERS[tier];
   ITEMS[id] = { name: `${KINDS[kind]} ${t.label}`, tool: kind, tier, speed: t.speed, durability: t.durability, head: t.head, maxStack: 1 };
@@ -56,13 +75,14 @@ for (const [tier, ids] of Object.entries({
   crystal: [I.CRYSTAL_PICKAXE, I.CRYSTAL_AXE, I.CRYSTAL_SHOVEL, I.CRYSTAL_SWORD],
 })) ['pickaxe', 'axe', 'shovel', 'sword'].forEach((k, i) => tool(ids[i], k, tier));
 
-export const isBlock = (id) => id > 0 && id < 100 && !!BLOCKS[id];
+export const isBlock = (id) => id > 0 && !!BLOCKS[id] && !ITEMS[id]; // blocos: 1..99 e 160..255 (100..159 são itens)
 export const nameOf = (id) => (ITEMS[id] || BLOCKS[id])?.name ?? '';
 export const maxStack = (id) => ITEMS[id]?.maxStack ?? 64;
 
 // dano em animais
 export function attackDamage(id) {
   const it = ITEMS[id];
+  if (it?.weapon) return it.weapon;
   if (!it || !it.tool) return 1;
   return { sword: 5, axe: 4, pickaxe: 3, shovel: 2.5 }[it.tool] + TIERS[it.tier].dmg;
 }

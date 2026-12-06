@@ -7,7 +7,8 @@ export const shared = { time: { value: 0 } };
 // Materiais transparentes ficam numa malha separada (sem projetar sombra).
 export const TRANSPARENT_KEYS = new Set(['water', 'glass']);
 // plantas em X: malha separada sem sombra projetada (senão a sombra sai quadrada)
-export const PLANT_KEYS = new Set(['tallgrass', 'flower_red', 'flower_yellow', 'torch', 'dead_bush', 'wheat0', 'wheat1', 'wheat2', 'wheat3']);
+export const PLANT_KEYS = new Set(['tallgrass', 'flower_red', 'flower_yellow', 'torch', 'dead_bush', 'wheat0', 'wheat1', 'wheat2', 'wheat3',
+  'mushroom_red', 'mushroom_brown', 'flower_blue', 'flower_pink', 'flower_white']);
 
 // Chanfro arredondado: perto de uma aresta convexa a normal gira até ~60° para fora,
 // como uma quina de raio BEVEL (em blocos). aFc = posição na face, aEdge = quais arestas são expostas.
@@ -124,6 +125,23 @@ export function createMaterials(renderer) {
         mat.customProgramCacheKey = () => 'glow-' + key;
       }
       if (key === 'iron_block') mat.metalness = 0.75;
+      if (key === 'gold_block') mat.metalness = 0.65;
+      // luminária e rosto da abóbora iluminada: só as partes acesas brilham
+      if (key === 'lamp' || key === 'pumpkin_face') {
+        mat.emissiveMap = tex.map;
+        mat.emissive = new THREE.Color(0xffc070);
+        mat.emissiveIntensity = key === 'lamp' ? 1.6 : 1.8;
+        const prev = mat.onBeforeCompile;
+        const mask = key === 'lamp' ? 'smoothstep(0.45, 0.8, emT.r - emT.b * 0.6)' : 'smoothstep(0.62, 0.74, emT.g)';
+        mat.onBeforeCompile = (shader) => {
+          if (prev) prev(shader);
+          shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `
+            vec4 emT = texture2D(emissiveMap, vEmissiveMapUv);
+            totalEmissiveRadiance *= emT.rgb * ${mask};
+          `);
+        };
+        mat.customProgramCacheKey = () => 'glow-' + key;
+      }
       // cristal: as gemas brilham (só as partes azuladas)
       if (key === 'crystal_ore' || key === 'crystal_block') {
         mat.emissiveMap = tex.map;

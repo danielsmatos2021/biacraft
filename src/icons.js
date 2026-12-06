@@ -2,6 +2,7 @@
 import { BLOCKS } from './blocks.js';
 import { ITEMS } from './items.js';
 import { makeTextureSet } from './textures.js';
+import { iconBoxes } from './shapes.js';
 
 const cache = new Map();
 export function blockIcon(id) {
@@ -37,6 +38,7 @@ function drawIcon(canvas, block) {
   const ctx = canvas.getContext('2d');
   const def = BLOCKS[block];
   if (def.cross) { ctx.drawImage(texCanvas(def.faces[0]), 4, 2, 40, 44); return; }
+  if (def.shape) { drawShapeIcon(ctx, iconBoxes(block)); return; }
   if (def.custom) {
     // placa: tábua com linhas de texto sobre um poste
     const wood = ctx.createPattern(texCanvas('planks'), 'repeat');
@@ -62,6 +64,49 @@ function drawIcon(canvas, block) {
   face(def.faces[2], [k, -k * 0.5, k, k * 0.5, x0, y0], 0);
   face(def.faces[4], [k, k * 0.5, 0, k * 1.15, x0, y0], 0.25);
   face(def.faces[0], [k, -k * 0.5, 0, k * 1.15, cx, y0 + k * 0.5], 0.45);
+  // bloco colorido: multiplica pela cor, mantendo o recorte do cubo
+  if (def.tint) {
+    const shape = document.createElement('canvas');
+    shape.width = shape.height = S;
+    shape.getContext('2d').drawImage(canvas, 0, 0);
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.fillStyle = `rgb(${def.tint.map((v) => Math.round(Math.min(1, v) * 255)).join(',')})`;
+    ctx.fillRect(0, 0, S, S);
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.drawImage(shape, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+}
+
+// Peças com formato (escada, porta, móveis…): caixas em perspectiva isométrica, de trás para a frente
+function drawShapeIcon(ctx, boxes) {
+  const P = (x, y, z) => [(x - z), (x + z) * 0.5 - y * 1.15];
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const { b } of boxes) for (const x of [b[0], b[3]]) for (const y of [b[1], b[4]]) for (const z of [b[2], b[5]]) {
+    const [px, py] = P(x, y, z); x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+  }
+  const k = 42 / Math.max(x1 - x0, y1 - y0), ox = 24 - ((x0 + x1) / 2) * k, oy = 24 - ((y0 + y1) / 2) * k;
+  const Q = (x, y, z) => { const [px, py] = P(x, y, z); return [ox + px * k, oy + py * k]; };
+  const face = (o, u, v, key, tint, shade) => {
+    ctx.save();
+    ctx.setTransform(u[0] - o[0], u[1] - o[1], v[0] - o[0], v[1] - o[1], o[0], o[1]);
+    ctx.drawImage(texCanvas(key), 0, 0, 1, 1);
+    if (tint) {
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.fillStyle = `rgb(${tint.map((c) => Math.round(Math.min(1, c) * 255)).join(',')})`;
+      ctx.fillRect(0, 0, 1, 1);
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    ctx.fillStyle = `rgba(0,0,0,${shade})`;
+    ctx.fillRect(0, 0, 1, 1);
+    ctx.restore();
+  };
+  const sorted = boxes.slice().sort((a, b) => (a.b[0] + a.b[3] + a.b[2] + a.b[5]) - (b.b[0] + b.b[3] + b.b[2] + b.b[5]) || a.b[1] - b.b[1]);
+  for (const { b: [a0, b0, c0, a1, b1, c1], k: key, t } of sorted) {
+    face(Q(a0, b1, c0), Q(a1, b1, c0), Q(a0, b1, c1), key, t, 0);        // topo
+    face(Q(a0, b1, c1), Q(a1, b1, c1), Q(a0, b0, c1), key, t, 0.22);     // frente (+Z)
+    face(Q(a1, b1, c0), Q(a1, b1, c1), Q(a1, b0, c0), key, t, 0.42);     // lado (+X)
+  }
 }
 
 // Itens: desenhados num referencial girado 45° (cabo para baixo-esquerda, cabeça para cima-direita)
@@ -173,9 +218,10 @@ function drawMisc(ctx, kind, it = {}) {
   } else if (kind === 'ingot') {
     const top = new Path2D(); top.moveTo(-10, -6); top.lineTo(8, -10); top.lineTo(14, -5); top.lineTo(-4, -1); top.closePath();
     const front = new Path2D(); front.moveTo(-14, 0); front.lineTo(-10, -6); front.lineTo(-4, -1); front.lineTo(14, -5); front.lineTo(15, 3); front.lineTo(-3, 9); front.closePath();
-    ctx.fillStyle = grad('#d8dde2', '#6e7479'); ctx.fill(front); edge(front, '#2a2e32');
+    const gold = it.gold;
+    ctx.fillStyle = gold ? grad('#ffe27a', '#a8740e') : grad('#d8dde2', '#6e7479'); ctx.fill(front); edge(front, gold ? '#5a3c05' : '#2a2e32');
     ctx.shadowColor = 'transparent';
-    ctx.fillStyle = grad('#ffffff', '#b9c0c6'); ctx.fill(top); edge(top, '#2a2e32');
+    ctx.fillStyle = gold ? grad('#fff6c8', '#e6b23a') : grad('#ffffff', '#b9c0c6'); ctx.fill(top); edge(top, gold ? '#5a3c05' : '#2a2e32');
   } else if (kind === 'bucket' || kind === 'water_bucket') {
     const body = new Path2D(); body.moveTo(-12, -8); body.lineTo(12, -8); body.lineTo(9, 15); body.quadraticCurveTo(0, 18, -9, 15); body.closePath();
     ctx.fillStyle = grad('#e4e8ec', '#7d848a'); ctx.fill(body); edge(body, '#2a2e32');
@@ -233,11 +279,40 @@ function drawMisc2(ctx, kind, it) {
     const p = new Path2D();
     p.moveTo(0, -8); p.bezierCurveTo(10, -16, 18, -4, 14, 6); p.bezierCurveTo(11, 15, 3, 16, 0, 13);
     p.bezierCurveTo(-3, 16, -11, 15, -14, 6); p.bezierCurveTo(-18, -4, -10, -16, 0, -8); p.closePath();
-    ctx.fillStyle = grad('#ff5a4a', '#8e1010'); ctx.fill(p); edge(p, 'rgba(70,8,8,0.9)');
+    ctx.fillStyle = it.gold ? grad('#fff08a', '#c08a10') : grad('#ff5a4a', '#8e1010'); ctx.fill(p); edge(p, it.gold ? 'rgba(90,60,5,0.9)' : 'rgba(70,8,8,0.9)');
     ctx.shadowColor = 'transparent';
     ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.beginPath(); ctx.ellipse(-7, -3, 3, 5, 0.4, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#5a3a1a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -8); ctx.quadraticCurveTo(1, -14, 3, -17); ctx.stroke();
     const leaf = new Path2D(); leaf.ellipse(7, -14, 5, 2.4, -0.5, 0, Math.PI * 2); ctx.fillStyle = '#4c9a32'; ctx.fill(leaf);
+    return true;
+  }
+  if (kind === 'melon_slice') {
+    const p = new Path2D(); p.moveTo(-17, -4); p.quadraticCurveTo(0, 26, 17, -4); p.closePath();
+    ctx.fillStyle = '#3f8a2c'; ctx.fill(p); edge(p, 'rgba(20,50,10,0.9)');
+    ctx.shadowColor = 'transparent';
+    const red = new Path2D(); red.moveTo(-14, -4); red.quadraticCurveTo(0, 20, 14, -4); red.closePath();
+    ctx.fillStyle = grad('#ff6b6b', '#c4262e'); ctx.fill(red);
+    ctx.fillStyle = '#1a1010';
+    for (const [x, y] of [[-7, 1], [0, 4], [7, 1], [-3, 8], [4, 8]]) { ctx.beginPath(); ctx.ellipse(x, y, 1.2, 1.8, 0, 0, Math.PI * 2); ctx.fill(); }
+    return true;
+  }
+  if (kind === 'pie') {
+    const base = new Path2D(); base.ellipse(0, 4, 17, 9, 0, 0, Math.PI * 2);
+    ctx.fillStyle = grad('#e9b06a', '#8a5420'); ctx.fill(base); edge(base, 'rgba(70,35,10,0.9)');
+    ctx.shadowColor = 'transparent';
+    const top = new Path2D(); top.ellipse(0, 1, 14, 6.5, 0, 0, Math.PI * 2);
+    ctx.fillStyle = grad('#f2a03c', '#b8601a'); ctx.fill(top);
+    ctx.strokeStyle = 'rgba(255,230,180,0.8)'; ctx.lineWidth = 1.4;
+    for (let a = 0; a < 6; a++) { ctx.beginPath(); ctx.moveTo(0, 1); ctx.lineTo(Math.cos(a) * 13, 1 + Math.sin(a) * 6); ctx.stroke(); }
+    return true;
+  }
+  if (kind === 'stew') {
+    const bowl = new Path2D(); bowl.moveTo(-16, -2); bowl.quadraticCurveTo(-15, 16, 0, 16); bowl.quadraticCurveTo(15, 16, 16, -2); bowl.closePath();
+    ctx.fillStyle = grad('#a0743e', '#5a3a18'); ctx.fill(bowl); edge(bowl, 'rgba(40,20,5,0.9)');
+    ctx.shadowColor = 'transparent';
+    const soup = new Path2D(); soup.ellipse(0, -2, 16, 5, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#c99a5e'; ctx.fill(soup); edge(soup, 'rgba(60,35,10,0.8)');
+    for (const [x, c] of [[-6, '#d23a2e'], [3, '#9a6a44'], [8, '#d23a2e']]) { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, -3, 3, 1.6, 0, 0, Math.PI * 2); ctx.fill(); }
     return true;
   }
   if (kind === 'crystal') {
@@ -255,6 +330,81 @@ function drawMisc2(ctx, kind, it) {
     ctx.fillStyle = grad('#a0774a', '#5a3a1e'); ctx.beginPath(); ctx.roundRect(-2.2, -16, 4.4, 36, 1.6); ctx.fill(); edge(new Path2D(), '#000', 0);
     const head = new Path2D(); head.moveTo(-2, -18); head.lineTo(12, -18); head.lineTo(12, -11); head.lineTo(6, -12); head.lineTo(-2, -12); head.closePath();
     ctx.fillStyle = grad('#9aa0a6', '#4a4f54'); ctx.fill(head); edge(head, '#222');
+    return true;
+  }
+  // armas (desenhadas na diagonal, como as ferramentas)
+  const woodG = () => grad('#b08350', '#5a3a1e'), ironG = () => grad('#e4e8ec', '#6a7076');
+  if (kind === 'tmap') {
+    const p = new Path2D(); p.moveTo(-16, -13); p.lineTo(16, -15); p.lineTo(15, 14); p.lineTo(-15, 15); p.closePath();
+    ctx.fillStyle = grad('#f3e2b0', '#c9a868'); ctx.fill(p); edge(p, '#7a5a2a');
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = 'rgba(90,60,25,0.7)'; ctx.setLineDash([2.5, 2.5]); ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(-11, 9); ctx.quadraticCurveTo(-4, -6, 5, -2); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = '#c0281c'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(4, -9); ctx.lineTo(11, -2); ctx.moveTo(11, -9); ctx.lineTo(4, -2); ctx.stroke();
+    ctx.fillStyle = 'rgba(60,120,170,0.55)'; ctx.beginPath(); ctx.ellipse(-8, -7, 4, 3, 0, 0, Math.PI * 2); ctx.fill();
+    return true;
+  }
+  if (kind === 'boat') {
+    const hull = new Path2D(); hull.moveTo(-19, -2); hull.lineTo(19, -2); hull.quadraticCurveTo(15, 11, 8, 12); hull.lineTo(-8, 12); hull.quadraticCurveTo(-15, 11, -19, -2); hull.closePath();
+    ctx.fillStyle = woodG(); ctx.fill(hull); edge(hull);
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = 'rgba(40,20,8,0.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-16, 4); ctx.lineTo(16, 4); ctx.stroke();
+    ctx.fillStyle = '#5e3f24'; ctx.save(); ctx.rotate(-0.5); ctx.fillRect(-3, -18, 3, 26); ctx.restore();
+    return true;
+  }
+  if (kind === 'minecart') {
+    const b = new Path2D(); b.moveTo(-17, -9); b.lineTo(17, -9); b.lineTo(14, 8); b.lineTo(-14, 8); b.closePath();
+    ctx.fillStyle = ironG(); ctx.fill(b); edge(b, '#333');
+    ctx.shadowColor = 'transparent';
+    ctx.fillStyle = '#2e3134'; for (const x of [-9, 9]) { ctx.beginPath(); ctx.arc(x, 11, 4.5, 0, Math.PI * 2); ctx.fill(); }
+    ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-15, -6); ctx.lineTo(15, -6); ctx.stroke();
+    return true;
+  }
+  if (kind === 'brush') {
+    ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = woodG(); ctx.beginPath(); ctx.roundRect(-2, -4, 4, 26, 1.6); ctx.fill();
+    ctx.fillStyle = ironG(); ctx.fillRect(-3.4, -9, 6.8, 6);
+    const tip = new Path2D(); tip.moveTo(-3.6, -9); tip.quadraticCurveTo(-4, -18, 0, -23); tip.quadraticCurveTo(4, -18, 3.6, -9); tip.closePath();
+    const g = ctx.createLinearGradient(0, -23, 0, -9);
+    ['#e0473d', '#f5d63a', '#3f9140', '#3a5bd6', '#9550d6'].forEach((c, i) => g.addColorStop(i / 4, c));
+    ctx.fillStyle = g; ctx.fill(tip); edge(tip, 'rgba(40,20,10,0.8)');
+    return true;
+  }
+  if (kind === 'arrow') {
+    ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = woodG(); ctx.beginPath(); ctx.roundRect(-1.2, -14, 2.4, 30, 1); ctx.fill();
+    const head = new Path2D(); head.moveTo(0, -21); head.lineTo(4.5, -13); head.lineTo(-4.5, -13); head.closePath();
+    ctx.fillStyle = ironG(); ctx.fill(head); edge(head, '#333');
+    for (const sx of [-1, 1]) {
+      const f = new Path2D(); f.moveTo(0, 9); f.lineTo(5.5 * sx, 13); f.lineTo(5.5 * sx, 20); f.lineTo(0, 16); f.closePath();
+      ctx.fillStyle = sx < 0 ? '#f2f2f2' : '#d8d8d8'; ctx.fill(f); edge(f, 'rgba(60,60,60,0.8)');
+    }
+    return true;
+  }
+  if (kind === 'spear') {
+    ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = woodG(); ctx.beginPath(); ctx.roundRect(-1.8, -12, 3.6, 34, 1.4); ctx.fill(); edge(new Path2D(), '#000');
+    const head = new Path2D(); head.moveTo(0, -23); head.quadraticCurveTo(5.5, -16, 3, -10); head.lineTo(-3, -10); head.quadraticCurveTo(-5.5, -16, 0, -23); head.closePath();
+    ctx.fillStyle = ironG(); ctx.fill(head); edge(head, '#333');
+    ctx.fillStyle = '#7a2a1a'; ctx.fillRect(-2.6, -10, 5.2, 3);
+    return true;
+  }
+  if (kind === 'bow') {
+    ctx.rotate(Math.PI / 4);
+    const arc = new Path2D(); arc.moveTo(-2, -21); arc.quadraticCurveTo(-16, 0, -2, 21); arc.lineTo(1, 20); arc.quadraticCurveTo(-11, 0, 1, -20); arc.closePath();
+    ctx.fillStyle = woodG(); ctx.fill(arc); edge(arc);
+    ctx.strokeStyle = 'rgba(240,240,230,0.95)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, -20); ctx.lineTo(0, 20); ctx.stroke();
+    ctx.fillStyle = '#6b3d1f'; ctx.fillRect(-9.5, -3, 4, 6);
+    return true;
+  }
+  if (kind === 'crossbow') {
+    ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = woodG(); ctx.beginPath(); ctx.roundRect(-2.6, -12, 5.2, 32, 1.6); ctx.fill();
+    const arms = new Path2D(); arms.moveTo(-18, -6); arms.quadraticCurveTo(0, -18, 18, -6); arms.lineTo(18, -3); arms.quadraticCurveTo(0, -14, -18, -3); arms.closePath();
+    ctx.fillStyle = ironG(); ctx.fill(arms); edge(arms, '#333');
+    ctx.strokeStyle = 'rgba(240,240,230,0.95)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-17, -4.5); ctx.lineTo(0, -1); ctx.lineTo(17, -4.5); ctx.stroke();
+    ctx.fillStyle = '#c9ced4'; ctx.fillRect(-1, -19, 2, 18);
+    ctx.fillStyle = '#4a2a14'; ctx.fillRect(-2, 8, 4, 5);
     return true;
   }
   if (kind === 'armor') {

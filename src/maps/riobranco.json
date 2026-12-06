@@ -1,0 +1,15 @@
+{
+  "id": "riobranco",
+  "name": "Rio Branco",
+  "west": -67.8734,
+  "east": -67.7457,
+  "south": -10.0384,
+  "north": -9.9118,
+  "width": 1400,
+  "height": 1400,
+  "landStep": 1,
+  "waterStep": 0.5,
+  "source": "Terrain Tiles (AWS Open Data: SRTM, GMTED, ETOPO1…)",
+  "landBase": 128.9,
+  "water": "OpenStreetMap (ODbL), via Overpass API"
+}

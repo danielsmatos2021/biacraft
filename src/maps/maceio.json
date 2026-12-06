@@ -1,0 +1,14 @@
+{
+  "id": "maceio",
+  "name": "Maceió",
+  "west": -35.803,
+  "east": -35.6572,
+  "south": -9.696,
+  "north": -9.5694,
+  "width": 1600,
+  "height": 1400,
+  "landStep": 1,
+  "waterStep": 1,
+  "source": "Terrain Tiles (AWS Open Data: SRTM, GMTED, ETOPO1…)",
+  "water": "OpenStreetMap (ODbL), via Overpass API"
+}

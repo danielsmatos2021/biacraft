@@ -1,0 +1,14 @@
+{
+  "id": "natal",
+  "name": "Natal",
+  "west": -35.2763,
+  "east": -35.1544,
+  "south": -5.892,
+  "north": -5.7201,
+  "width": 1350,
+  "height": 1901,
+  "landStep": 1,
+  "waterStep": 1,
+  "source": "Terrain Tiles (AWS Open Data: SRTM, GMTED, ETOPO1…)",
+  "water": "OpenStreetMap (ODbL), via Overpass API"
+}

@@ -1,0 +1,490 @@
+{
+  "rio": {
+    "name": "Rio de Janeiro", "uf": "RJ", "scale": 14, "vscale": 14, "origin": [-22.9711,-43.1823],
+    "bake": { "west": -43.82, "east": -43.02, "south": -23.1, "north": -22.7, "zoom": 13, "step": 21, "landStep": 5, "waterStep": 2,
+      "check": [["Pão de Açúcar",-22.9493,-43.1546],["Corcovado",-22.9519,-43.2105],["Pico da Tijuca",-22.9356,-43.2858],["Lagoa Rodrigo de Freitas",-22.9733,-43.2123],["Baía de Guanabara",-22.86,-43.16],["Praia de Copacabana",-22.9711,-43.1823]] },
+    "places": [
+      ["Copacabana",-22.9711,-43.1823],
+      ["Ipanema",-22.9868,-43.2045],
+      ["Leblon",-22.9874,-43.2232],
+      ["Pão de Açúcar",-22.9493,-43.1546],
+      ["Cristo Redentor",-22.9519,-43.2105],
+      ["Pedra da Gávea",-22.9976,-43.2847],
+      ["Pico da Tijuca",-22.9356,-43.2858],
+      ["Maracanã",-22.9122,-43.2302],
+      ["Centro",-22.9068,-43.1729],
+      ["Lagoa",-22.9733,-43.2123],
+      ["Barra da Tijuca",-23.0004,-43.3659],
+      ["Aeroporto Santos Dumont",-22.9105,-43.1631],
+      ["Niterói",-22.8964,-43.11],
+      ["Ilha do Governador",-22.8,-43.2],
+      ["Recreio",-23.027,-43.465],
+      ["Pedra Branca",-22.933,-43.464],
+      ["Grumari",-23.0479,-43.525]
+    ]
+  },
+  "cuiaba": {
+    "name": "Cuiabá", "uf": "MT", "scale": 5, "vscale": 3, "origin": [-15.59707,-56.09565],
+    "bake": { "west": -56.2, "east": -55.93, "south": -15.72, "north": -15.5, "zoom": 14, "step": 10, "landBase": 140, "landStep": 1, "waterStep": 0.5, "water": true, "blur": 2, "bank": 250, "pondMax": 18, "bigRivers": [["cuiab",160]],
+      "check": [["Praça Alencastro",-15.59707,-56.09565],["Morro da Luz",-15.59839,-56.09322],["Rio Cuiabá",-15.6201,-56.10969],["Arena Pantanal",-15.604,-56.12164],["UFMT",-15.61045,-56.06594]] },
+    "places": [
+      ["Praça Alencastro",-15.59707,-56.09565],
+      ["Catedral do Bom Jesus",-15.59766,-56.09605],
+      ["Morro da Luz",-15.59839,-56.09322],
+      ["Arena Pantanal",-15.604,-56.12164],
+      ["Parque Mãe Bonifácia",-15.58071,-56.10498],
+      ["Parque Massairo Okamura",-15.56662,-56.06547],
+      ["UFMT",-15.61045,-56.06594],
+      ["Orla do Porto",-15.61796,-56.11194],
+      ["Ponte Sérgio Motta",-15.63225,-56.08281],
+      ["Centro Geodésico",-15.60062,-56.10044],
+      ["Aeroporto Marechal Rondon",-15.65947,-56.10939],
+      ["Várzea Grande",-15.64582,-56.13222],
+      ["Rio Cuiabá",-15.6201,-56.10969],
+      ["Goiabeiras",-15.58821,-56.11236]
+    ]
+  },
+  "saopaulo": {
+    "name": "São Paulo", "uf": "SP", "scale": 5, "vscale": 3, "origin": [-23.55039,-46.63308], "biome": "mata",
+    "bake": { "west": -46.7017, "east": -46.5841, "south": -23.6137, "north": -23.5142, "zoom": 14, "step": 10, "landBase": "auto", "landStep": "auto", "waterStep": 0.5, "water": true, "blur": 2, "bank": 150, "pondMax": 18, "lineMax": 15, "bigRivers": [["tiet",60],["pinheiros",50]] },
+    "places": [
+      ["Praça da Sé",-23.55039,-46.63308],
+      ["Catedral da Sé",-23.55127,-46.63437],
+      ["MASP",-23.5615,-46.65596],
+      ["Parque Ibirapuera",-23.58771,-46.65852],
+      ["Estação da Luz",-23.53512,-46.63539],
+      ["Mercadão",-23.54173,-46.62952],
+      ["Edifício Copan",-23.54659,-46.64453],
+      ["Theatro Municipal de São Paulo",-23.54528,-46.63864],
+      ["Estádio do Pacaembu",-23.54856,-46.66535],
+      ["Allianz Parque",-23.5275,-46.67853],
+      ["Museu do Ipiranga",-23.58558,-46.60972],
+      ["Liberdade",-23.55507,-46.63565],
+      ["Edifício Martinelli",-23.54552,-46.63524],
+      ["Museu do Futebol",-23.54742,-46.66547],
+      ["Parque da Água Branca",-23.53042,-46.66948]
+    ]
+  },
+  "salvador": {
+    "name": "Salvador", "uf": "BA", "scale": 5, "vscale": 3, "origin": [-12.97409,-38.51336], "biome": "litoral", "coast": true, "hilly": true,
+    "bake": { "west": -38.541, "east": -38.3843, "south": -13.0193, "north": -12.8927, "zoom": 14, "step": 10, "landBase": 0, "landStep": "auto", "waterStep": 1, "water": true, "sea": true, "blur": 2, "bank": 60, "pondMax": 18, "lineMax": 15 },
+    "places": [
+      ["Elevador Lacerda",-12.97409,-38.51336],
+      ["Pelourinho",-12.97399,-38.51038],
+      ["Mercado Modelo",-12.97295,-38.51401],
+      ["Farol da Barra",-13.01033,-38.53292],
+      ["Arena Fonte Nova",-12.9789,-38.505],
+      ["Dique do Tororó",-12.98534,-38.50713],
+      ["Igreja do Senhor do Bonfim",-12.92375,-38.50812],
+      ["Largo de Santana",-13.01126,-38.49191],
+      ["Praia de Ondina",-13.01124,-38.51151],
+      ["Forte de São Marcelo",-12.96999,-38.51813],
+      ["Shopping da Bahia",-12.98185,-38.46428]
+    ]
+  },
+  "brasilia": {
+    "name": "Brasília", "uf": "DF", "scale": 5, "vscale": 3, "origin": [-15.80009,-47.86294], "biome": "cerrado",
+    "bake": { "west": -47.9563, "east": -47.7789, "south": -15.8905, "north": -15.7368, "zoom": 14, "step": 10, "landBase": "auto", "landStep": "auto", "waterStep": 0.5, "water": true, "blur": 2, "bank": 150, "pondMax": 18, "lineMax": 15 },
+    "places": [
+      ["Congresso Nacional",-15.80009,-47.86294],
+      ["Catedral Metropolitana de Brasília",-15.79834,-47.87555],
+      ["Palácio da Alvorada",-15.79246,-47.82212],
+      ["Torre de TV de Brasília",-15.79071,-47.89297],
+      ["Estádio Nacional Mané Garrincha",-15.78355,-47.89937],
+      ["Ponte JK",-15.82378,-47.82945],
+      ["Parque da Cidade",-15.80126,-47.91021],
+      ["Palácio do Planalto",-15.799,-47.86077],
+      ["Rodoviária do Plano Piloto",-15.79385,-47.88337],
+      ["Praça dos Três Poderes",-15.80116,-47.86134],
+      ["Memorial JK",-15.78417,-47.91339],
+      ["Ermida Dom Bosco",-15.79834,-47.8095],
+      ["Pontão do Lago Sul",-15.82553,-47.87153]
+    ]
+  },
+  "fortaleza": {
+    "name": "Fortaleza", "uf": "CE", "scale": 5, "vscale": 3, "origin": [-3.72746,-38.52758], "biome": "litoral", "coast": true,
+    "bake": { "west": -38.5726, "east": -38.4466, "south": -3.8134, "north": -3.7003, "zoom": 14, "step": 10, "landBase": 0, "landStep": "auto", "waterStep": 1, "water": true, "sea": true, "blur": 2, "bank": 60, "pondMax": 18, "lineMax": 15 },
+    "places": [
+      ["Praça do Ferreira",-3.72746,-38.52758],
+      ["Catedral Metropolitana de Fortaleza",-3.72475,-38.52438],
+      ["Mercado Central de Fortaleza",-3.72343,-38.52395],
+      ["Centro Dragão do Mar de Arte e Cultura",-3.72167,-38.52017],
+      ["Ponte dos Ingleses",-3.71805,-38.51681],
+      ["Theatro José de Alencar",-3.72779,-38.53171],
+      ["Arena Castelão",-3.80674,-38.52168],
+      ["Parque do Cocó",-3.75408,-38.49917],
+      ["Praia do Futuro",-3.73123,-38.4564],
+      ["Praia de Iracema",-3.72056,-38.50848],
+      ["Feirinha da Beira-Mar",-3.72526,-38.49648],
+      ["Farol do Mucuripe",-3.70782,-38.4704],
+      ["Estoril",-3.7191,-38.51626]
+    ]
+  },
+  "belohorizonte": {
+    "name": "Belo Horizonte", "uf": "MG", "scale": 5, "vscale": 8, "origin": [-19.93187,-43.93804], "biome": "cerrado", "hilly": true, "treeHill": 350,
+    "bake": { "west": -44.0145, "east": -43.8616, "south": -19.9771, "north": -19.8233, "zoom": 14, "step": 10, "landBase": 790, "landStep": "auto", "waterStep": 0.5, "water": true, "blur": 2, "bank": 100, "pondMax": 30, "lineMax": 15 },
+    "places": [
+      ["Praça da Liberdade",-19.93187,-43.93804],
+      ["Praça Sete de Setembro",-19.9191,-43.93859],
+      ["Mercado Central de Belo Horizonte",-19.92258,-43.94302],
+      ["Lagoa da Pampulha",-19.85338,-43.97479],
+      ["Igreja da Pampulha",-19.89017,-43.99701],
+      ["Mineirão",-19.86596,-43.97112],
+      ["Praça do Papa",-19.95747,-43.91461],
+      ["Savassi",-19.93725,-43.93558],
+      ["Estação Central",-19.91706,-43.93302],
+      ["Mirante do Mangabeiras",-19.95158,-43.91261],
+      ["Parque das Mangabeiras",-19.94771,-43.9043],
+      ["Museu de Artes e Ofícios",-19.91631,-43.9332],
+      ["Zoológico de Belo Horizonte",-19.86088,-44.00889]
+    ]
+  },
+  "manaus": {
+    "name": "Manaus", "uf": "AM", "scale": 5, "vscale": 3, "origin": [-3.13028,-60.02341], "biome": "amazonia",
+    "bake": { "west": -60.1224, "east": -59.8885, "south": -3.1755, "north": -3.0398, "zoom": 14, "step": 10, "landBase": "auto", "landStep": "auto", "waterStep": 0.5, "water": true, "blur": 2, "bank": 150, "pondMax": 18, "lineMax": 15, "bigRivers": [["negro",2500]] },
+    "places": [
+      ["Teatro Amazonas",-3.13028,-60.02341],
+      ["Mercado Municipal Adolpho Lisboa",-3.13995,-60.02355],
+      ["Encontro das Águas",-3.11885,-59.89273],
+      ["Ponte Rio Negro",-3.11988,-60.07931],
+      ["Arena da Amazônia",-3.08311,-60.02801],
+      ["Ponta Negra",-3.06586,-60.09638],
+      ["Bosque da Ciência",-3.09743,-59.98773],
+      ["Palácio Rio Negro",-3.13506,-60.01677],
+      ["Porto de Manaus",-3.13695,-60.0266],
+      ["Catedral Metropolitana de Manaus",-3.13519,-60.02545],
+      ["Parque do Mindu",-3.08103,-60.00337]
+    ]
+  },
+  "curitiba": {
+    "name": "Curitiba", "uf": "PR", "scale": 5, "vscale": 3, "origin": [-25.42974,-49.27195], "biome": "sul",
+    "bake": { "west": -49.3615, "east": -49.1924, "south": -25.5021, "north": -25.3664, "zoom": 14, "step": 10, "landBase": "auto", "landStep": "auto", "waterStep": 0.5, "water": true, "blur": 2, "bank": 150, "pondMax": 18, "lineMax": 15 },
+    "places": [
+      ["Praça Tiradentes",-25.42974,-49.27195],
+      ["Jardim Botânico de Curitiba",-25.44171,-49.23866],
+      ["Ópera de Arame",-25.3845,-49.27615],
+      ["Rua XV de Novembro",-25.43055,-49.26999],
+      ["Parque Barigui",-25.42763,-49.30984],
+      ["Museu Oscar Niemeyer",-25.40997,-49.26728],
+      ["Torre Panorâmica",-25.42419,-49.2944],
+      ["Parque Tanguá",-25.37969,-49.28498],
+      ["Ligga Arena",-25.44835,-49.27688],
+      ["Passeio Público",-25.42533,-49.26733],
+      ["Bosque Alemão",-25.40563,-49.28653],
+      ["Parque São Lourenço",-25.3848,-49.26647],
+      ["Rodoferroviária de Curitiba",-25.43792,-49.25767],
+      ["Estádio Couto Pereira",-25.42144,-49.25976],
+      ["Largo da Ordem",-25.42765,-49.27245]
+    ]
+  },
+  "recife": {
+    "name": "Recife", "uf": "PE", "scale": 5, "vscale": 3, "origin": [-8.06337,-34.87097], "biome": "litoral", "coast": true,
+    "bake": { "west": -34.9798, "east": -34.8438, "south": -8.1538, "north": -8.0001, "zoom": 14, "step": 10, "landBase": 0, "landStep": "auto", "waterStep": 1, "water": true, "sea": true, "blur": 2, "bank": 60, "pondMax": 18, "lineMax": 15, "bigRivers": [["capibaribe",60]] },
+    "places": [
+      ["Marco Zero",-8.06337,-34.87097],
+      ["Praia de Boa Viagem",-8.12757,-34.89766],
+      ["Rua do Bom Jesus",-8.06253,-34.87158],
+      ["Paço do Frevo",-8.06147,-34.8716],
+      ["Parque da Jaqueira",-8.03692,-34.90477],
+      ["Alto da Sé",-8.01361,-34.85025],
+      ["Mercado de São José",-8.06846,-34.87768],
+      ["Casa da Cultura de Pernambuco",-8.0662,-34.88367],
+      ["Aeroporto Internacional do Recife",-8.12571,-34.92435],
+      ["Estádio Ilha do Retiro",-8.06301,-34.9036],
+      ["Parque Dona Lindu",-8.14144,-34.9038],
+      ["Oficina Cerâmica Francisco Brennand",-8.05246,-34.9742],
+      ["Ponte Maurício de Nassau",-8.06392,-34.87535],
+      ["Estádio do Arruda",-8.02681,-34.8912]
+    ]
+  },
+  "portoalegre": {
+    "name": "Porto Alegre", "uf": "RS", "scale": 5, "vscale": 5, "origin": [-30.02747,-51.22784], "biome": "sul", "treeHill": 80,
+    "bake": { "west": -51.2797, "east": -51.1137, "south": -30.1179, "north": -29.9732, "zoom": 14, "step": 10, "landBase": "auto", "landStep": "auto", "waterStep": 0.5, "water": true, "blur": 2, "bank": 150, "pondMax": 18, "lineMax": 15 },
+    "places": [
+      ["Mercado Público de Porto Alegre",-30.02747,-51.22784],
+      ["Usina do Gasômetro",-30.03408,-51.24109],
+      ["Parque Farroupilha",-30.03703,-51.21559],
+      ["Arena do Grêmio",-29.97404,-51.19511],
+      ["Estádio Beira-Rio",-30.06549,-51.23492],
+      ["Parque Moinhos de Vento",-30.02661,-51.20038],
+      ["Catedral Metropolitana de Porto Alegre",-30.03388,-51.23003],
+      ["Fundação Iberê Camargo",-30.07773,-51.24539],
+      ["Aeroporto Internacional Salgado Filho",-29.99527,-51.1664],
+      ["Praça da Matriz",-30.03286,-51.23012],
+      ["Parque Marinha do Brasil",-30.05581,-51.23232],
+      ["Orla do Guaíba",-30.0544,-51.23315],
+      ["Casa de Cultura Mario Quintana",-30.03109,-51.23448]
+    ]
+  },
+  "belem": {
+    "name": "Belém", "uf": "PA", "scale": 5, "vscale": 3, "origin": [-1.45136,-48.50281], "biome": "amazonia", "coast": true,
+    "bake": { "west": -48.5477, "east": -48.413, "south": -1.4966, "north": -1.3519, "zoom": 14, "step": 10, "landBase": 0, "landStep": "auto", "waterStep": 1, "water": true, "sea": true, "blur": 2, "bank": 60, "pondMax": 18, "lineMax": 15 },
+    "places": [
+      ["Mercado Ver-o-Peso",-1.45136,-48.50281],
+      ["Estação das Docas",-1.44861,-48.49999],
+      ["Theatro da Paz",-1.45303,-48.49368],
+      ["Basílica de Nossa Senhora de Nazaré",-1.45258,-48.48099],
+      ["Mangal das Garças",-1.46509,-48.50577],
+      ["Forte do Presépio",-1.45426,-48.50527],
+      ["Estádio Mangueirão",-1.38117,-48.44393],
+      ["Bosque Rodrigues Alves",-1.43025,-48.45645],
+      ["Parque do Utinga",-1.41591,-48.41924],
+      ["Universidade Federal do Pará",-1.46773,-48.4435],
+      ["Praça da República",-1.45176,-48.49475],
+      ["Museu Paraense Emílio Goeldi",-1.45331,-48.47657],
+      ["Portal da Amazônia",-1.47051,-48.50496]
+    ]
+  },
+  "goiania": {
+    "name": "Goiânia", "uf": "GO", "scale": 5, "vscale": 3, "origin": [-16.68094,-49.25634], "biome": "cerrado",
+    "bake": { "west": -49.3314, "east": -49.1813, "south": -16.7533, "north": -16.6086, "zoom": 14, "step": 10, "landBase": "auto", "landStep": "auto", "waterStep": 0.5, "water": true, "blur": 2, "bank": 150, "pondMax": 18, "lineMax": 15 },
+    "places": [
+      ["Praça Cívica",-16.68094,-49.25634],
+      ["Parque Vaca Brava",-16.70958,-49.27076],
+      ["Bosque dos Buritis",-16.68184,-49.26194],
+      ["Lago das Rosas",-16.67945,-49.27418],
+      ["Estádio Serra Dourada",-16.6991,-49.23414],
+      ["Parque Flamboyant",-16.73704,-49.21916],
+      ["Estação Ferroviária de Goiânia",-16.66335,-49.26162],
+      ["Mercado Central",-16.67441,-49.254],
+      ["Centro Cultural Oscar Niemeyer",-16.71075,-49.22791],
+      ["Parque Areião",-16.70633,-49.25567],
+      ["Estádio Olímpico Pedro Ludovico",-16.67089,-49.26257],
+      ["Zoológico de Goiânia",-16.68185,-49.2728],
+      ["Catedral Metropolitana de Goiânia",-16.67922,-49.2535]
+    ]
+  },
+  "florianopolis": {
+    "name": "Florianópolis", "uf": "SC", "scale": 5, "vscale": 7, "origin": [-27.59764,-48.54986], "biome": "litoral", "coast": true, "hilly": true, "treeHill": 60,
+    "bake": { "west": -48.6005, "east": -48.4384, "south": -27.67, "north": -27.5253, "zoom": 14, "step": 10, "landBase": 0, "landStep": "auto", "waterStep": 1, "water": true, "sea": true, "blur": 2, "bank": 60, "pondMax": 18, "lineMax": 15 },
+    "places": [
+      ["Praça XV de Novembro",-27.59764,-48.54986],
+      ["Ponte Hercílio Luz",-27.59382,-48.56544],
+      ["Mercado Público de Florianópolis",-27.59733,-48.55306],
+      ["Lagoa da Conceição",-27.56972,-48.45158],
+      ["Avenida Beira-Mar Norte",-27.58595,-48.5507],
+      ["Morro da Cruz",-27.59012,-48.53262],
+      ["Universidade Federal de Santa Catarina",-27.60341,-48.52244],
+      ["Catedral Metropolitana de Florianópolis",-27.59645,-48.54926],
+      ["Praia da Joaquina",-27.63428,-48.45435],
+      ["Estádio da Ressacada",-27.66639,-48.53167],
+      ["Parque da Luz",-27.59258,-48.5602],
+      ["Estádio Orlando Scarpelli",-27.58555,-48.58647]
+    ]
+  },
+  "aracaju": {
+    "name": "Aracaju", "uf": "SE", "scale": 5, "vscale": 3, "origin": [-10.91332,-37.04912], "biome": "litoral", "coast": true,
+    "bake": { "west": -37.1132, "east": -36.9759, "south": -11.0128, "north": -10.8681, "zoom": 14, "step": 10, "landBase": 0, "landStep": "auto", "waterStep": 1, "water": true, "sea": true, "blur": 2, "bank": 60, "pondMax": 18, "lineMax": 15, "bigRivers": [["sergipe",700]] },
+    "places": [
+      ["Praça Fausto Cardoso",-10.91332,-37.04912],
+      ["Orla de Atalaia",-10.98379,-37.04624],
+      ["Ponte Aracaju-Barra",-10.89498,-37.04406],
+      ["Parque da Cidade",-10.88388,-37.05569],
+      ["Oceanário de Aracaju",-10.97894,-37.04097],
+      ["Catedral Metropolitana de Aracaju",-10.9133,-37.05169],
+      ["Estádio Batistão",-10.92707,-37.04911],
+      ["Museu da Gente Sergipana",-10.91742,-37.04761],
+      ["Passarela do Caranguejo",-10.9943,-37.05331],
+      ["Parque da Sementeira",-10.94635,-37.05414],
+      ["Colina do Santo Antônio",-10.89647,-37.05935]
+    ]
+  },
+  "boavista": {
+    "name": "Boa Vista", "uf": "RR", "scale": 5, "vscale": 3, "origin": [2.82021,-60.67053], "biome": "cerrado",
+    "bake": { "west": -60.7785, "east": -60.6435, "south": 2.7569, "north": 2.8835, "zoom": 14, "step": 10, "landBase": "auto", "landStep": "auto", "waterStep": 0.5, "water": true, "blur": 2, "bank": 150, "pondMax": 18, "lineMax": 15, "bigRivers": [["rio branco",600]] },
+    "places": [
+      ["Praça do Centro Cívico",2.82021,-60.67053],
+      ["Orla Taumanan",2.81406,-60.66812],
+      ["Ponte dos Macuxis",2.79654,-60.67162],
+      ["Parque Anauá",2.83868,-60.68249],
+      ["Aeroporto Internacional de Boa Vista",2.8413,-60.69222],
+      ["Universidade Federal de Roraima",2.833,-60.69516],
+      ["Estádio Canarinho",2.83145,-60.66077],
+      ["Praça das Águas",2.82562,-60.67796]
+    ]
+  },
+  "campogrande": {
+    "name": "Campo Grande", "uf": "MS", "scale": 5, "vscale": 4, "origin": [-20.46474,-54.61625], "biome": "cerrado",
+    "bake": { "west": -54.693, "east": -54.5395, "south": -20.5371, "north": -20.3924, "zoom": 14, "step": 10, "landBase": "auto", "landStep": "auto", "waterStep": 0.5, "water": true, "blur": 2, "bank": 150, "pondMax": 18, "lineMax": 15 },
+    "places": [
+      ["Praça Ary Coelho",-20.46474,-54.61625],
+      ["Parque das Nações Indígenas",-20.45225,-54.57318],
+      ["Bioparque Pantanal",-20.45569,-54.57559],
+      ["Mercado Municipal de Campo Grande",-20.46683,-54.62008],
+      ["Feira Central de Campo Grande",-20.45245,-54.62024],
+      ["Estádio Morenão",-20.5015,-54.60993],
+      ["Parque dos Poderes",-20.44532,-54.55829],
+      ["Relógio da 14 de Julho",-20.46407,-54.61706],
+      ["Universidade Federal de Mato Grosso do Sul",-20.50458,-54.61344],
+      ["Aeroporto Internacional de Campo Grande",-20.47039,-54.67637],
+      ["Lago do Amor",-20.50347,-54.61714],
+      ["Orla Morena",-20.45847,-54.62063]
+    ]
+  },
+  "joaopessoa": {
+    "name": "João Pessoa", "uf": "PB", "scale": 5, "vscale": 3, "origin": [-7.12023,-34.87984], "biome": "litoral", "coast": true,
+    "bake": { "west": -34.9432, "east": -34.7893, "south": -7.2016, "north": -7.075, "zoom": 14, "step": 10, "landBase": 0, "landStep": "auto", "waterStep": 1, "water": true, "sea": true, "blur": 2, "bank": 60, "pondMax": 18, "lineMax": 15 },
+    "places": [
+      ["Parque Solon de Lucena",-7.12023,-34.87984],
+      ["Praia de Tambaú",-7.11534,-34.82229],
+      ["Ponta do Seixas",-7.15508,-34.79331],
+      ["Farol do Cabo Branco",-7.14884,-34.79659],
+      ["Estação Cabo Branco",-7.14874,-34.79805],
+      ["Centro Cultural São Francisco",-7.11459,-34.88255],
+      ["Estádio Almeidão",-7.16657,-34.87498],
+      ["Mercado de Artesanato Paraibano",-7.11128,-34.82561],
+      ["Busto de Tamandaré",-7.11924,-34.82359],
+      ["Praia do Bessa",-7.07665,-34.82974],
+      ["Universidade Federal da Paraíba",-7.13837,-34.8464],
+      ["Mata do Buraquinho",-7.14208,-34.86248],
+      ["Hotel Tambaú",-7.11168,-34.8221]
+    ]
+  },
+  "macapa": {
+    "name": "Macapá", "uf": "AP", "scale": 5, "vscale": 3, "origin": [0.03105,-51.04876], "biome": "amazonia", "coast": true,
+    "bake": { "west": -51.1386, "east": -51.0128, "south": -0.0413, "north": 0.1034, "zoom": 14, "step": 10, "landBase": 0, "landStep": "auto", "waterStep": 1, "water": true, "sea": true, "blur": 2, "bank": 60, "pondMax": 18, "lineMax": 15 },
+    "places": [
+      ["Fortaleza de São José de Macapá",0.03105,-51.04876],
+      ["Trapiche Eliezer Levy",0.03469,-51.04556],
+      ["Estádio Zerão",0.00071,-51.08085],
+      ["Museu Sacaca",0.02854,-51.06808],
+      ["Igreja de São José de Macapá",0.03685,-51.05208],
+      ["Universidade Federal do Amapá",-0.0046,-51.0849],
+      ["Aeroporto Internacional de Macapá",0.04996,-51.06729],
+      ["Praça Veiga Cabral",0.03725,-51.05117],
+      ["Lagoa dos Índios",0.04142,-51.11292]
+    ]
+  },
+  "maceio": {
+    "name": "Maceió", "uf": "AL", "scale": 5, "vscale": 3, "origin": [-9.65986,-35.73917], "biome": "litoral", "coast": true,
+    "bake": { "west": -35.803, "east": -35.6572, "south": -9.696, "north": -9.5694, "zoom": 14, "step": 10, "landBase": 0, "landStep": "auto", "waterStep": 1, "water": true, "sea": true, "blur": 2, "bank": 60, "pondMax": 18, "lineMax": 15 },
+    "places": [
+      ["Praça dos Martírios",-9.65986,-35.73917],
+      ["Praia de Pajuçara",-9.66941,-35.71357],
+      ["Praia de Ponta Verde",-9.66031,-35.69711],
+      ["Praia de Jatiúca",-9.64578,-35.70385],
+      ["Estádio Rei Pelé",-9.67091,-35.75965],
+      ["Mirante São Gonçalo",-9.66332,-35.73276],
+      ["Teatro Deodoro",-9.66482,-35.74179],
+      ["Parque Municipal de Maceió",-9.60497,-35.76474]
+    ]
+  },
+  "natal": {
+    "name": "Natal", "uf": "RN", "scale": 5, "vscale": 3, "origin": [-5.75632,-35.19507], "biome": "litoral", "coast": true,
+    "bake": { "west": -35.2763, "east": -35.1544, "south": -5.892, "north": -5.7201, "zoom": 14, "step": 10, "landBase": 0, "landStep": "auto", "waterStep": 1, "water": true, "sea": true, "blur": 2, "bank": 60, "pondMax": 18, "lineMax": 15, "bigRivers": [["potengi",500]] },
+    "places": [
+      ["Forte dos Reis Magos",-5.75632,-35.19507],
+      ["Ponte Newton Navarro",-5.75593,-35.20268],
+      ["Praia de Ponta Negra",-5.8736,-35.17663],
+      ["Morro do Careca",-5.88841,-35.15962],
+      ["Arena das Dunas",-5.82658,-35.21269],
+      ["Parque das Dunas",-5.73368,-35.23646],
+      ["Praia dos Artistas",-5.78001,-35.19323],
+      ["Praia do Meio",-5.77898,-35.19482],
+      ["Catedral Metropolitana de Natal",-5.78804,-35.20373],
+      ["Praça André de Albuquerque",-5.78509,-35.20899],
+      ["Teatro Alberto Maranhão",-5.77957,-35.20444],
+      ["Farol de Mãe Luíza",-5.79518,-35.18531],
+      ["Via Costeira",-5.83081,-35.18147]
+    ]
+  },
+  "palmas": {
+    "name": "Palmas", "uf": "TO", "scale": 5, "vscale": 3, "origin": [-10.18456,-48.33366], "biome": "cerrado",
+    "bake": { "west": -48.4158, "east": -48.2789, "south": -10.284, "north": -10.1303, "zoom": 14, "step": 10, "landBase": "auto", "landStep": "auto", "waterStep": 0.5, "water": true, "blur": 2, "bank": 150, "pondMax": 18, "lineMax": 15 },
+    "places": [
+      ["Praça dos Girassóis",-10.18456,-48.33366],
+      ["Praia da Graciosa",-10.18979,-48.36443],
+      ["Parque Cesamar",-10.20977,-48.32332],
+      ["Estádio Nilton Santos",-10.28214,-48.33065],
+      ["Memorial Coluna Prestes",-10.18649,-48.33509],
+      ["Catedral Divino Espírito Santo",-10.18669,-48.33215],
+      ["Universidade Federal do Tocantins",-10.17856,-48.35978],
+      ["Praia do Prata",-10.22626,-48.37029]
+    ]
+  },
+  "portovelho": {
+    "name": "Porto Velho", "uf": "RO", "scale": 5, "vscale": 3, "origin": [-8.76252,-63.9074], "biome": "amazonia",
+    "bake": { "west": -63.9528, "east": -63.8165, "south": -8.8439, "north": -8.7083, "zoom": 14, "step": 10, "landBase": "auto", "landStep": "auto", "waterStep": 0.5, "water": true, "blur": 2, "bank": 150, "pondMax": 18, "lineMax": 15, "bigRivers": [["madeira",1000]] },
+    "places": [
+      ["Praça das Três Caixas D'Água",-8.76252,-63.9074],
+      ["Ponte do Rio Madeira",-8.73792,-63.92526],
+      ["Mercado Cultural",-8.76421,-63.90578],
+      ["Parque da Cidade de Porto Velho",-8.74699,-63.87331],
+      ["Estádio Aluízio Ferreira",-8.75734,-63.91059],
+      ["Palácio Getúlio Vargas",-8.76326,-63.90599],
+      ["Aeroporto Internacional de Porto Velho",-8.70984,-63.90097],
+      ["Museu da Estrada de Ferro Madeira-Mamoré",-8.76576,-63.90963]
+    ]
+  },
+  "riobranco": {
+    "name": "Rio Branco", "uf": "AC", "scale": 5, "vscale": 3, "origin": [-9.97507,-67.80954], "biome": "amazonia",
+    "bake": { "west": -67.8734, "east": -67.7457, "south": -10.0384, "north": -9.9118, "zoom": 14, "step": 10, "landBase": "auto", "landStep": "auto", "waterStep": 0.5, "water": true, "blur": 2, "bank": 150, "pondMax": 18, "lineMax": 15, "bigRivers": [["acre",100]] },
+    "places": [
+      ["Palácio Rio Branco",-9.97507,-67.80954],
+      ["Gameleira",-9.98981,-67.82828],
+      ["Passarela Joaquim Macedo",-9.97755,-67.80705],
+      ["Parque da Maternidade",-9.96964,-67.82727],
+      ["Catedral Nossa Senhora de Nazaré",-9.97495,-67.8107],
+      ["Mercado Velho",-9.97651,-67.80742],
+      ["Arena da Floresta",-10.00263,-67.80385],
+      ["Horto Florestal",-9.94699,-67.82747],
+      ["Universidade Federal do Acre",-9.9548,-67.86436],
+      ["Parque Chico Mendes",-10.03612,-67.79365]
+    ]
+  },
+  "saoluis": {
+    "name": "São Luís", "uf": "MA", "scale": 5, "vscale": 3, "origin": [-2.52697,-44.30651], "biome": "litoral", "coast": true,
+    "bake": { "west": -44.3425, "east": -44.1896, "south": -2.5993, "north": -2.4727, "zoom": 14, "step": 10, "landBase": 0, "landStep": "auto", "waterStep": 1, "water": true, "sea": true, "blur": 2, "bank": 60, "pondMax": 18, "lineMax": 15 },
+    "places": [
+      ["Palácio dos Leões",-2.52697,-44.30651],
+      ["Praia de São Marcos",-2.48799,-44.28018],
+      ["Praia do Calhau",-2.48301,-44.25395],
+      ["Lagoa da Jansen",-2.49893,-44.30096],
+      ["Centro Histórico de São Luís",-2.52994,-44.30528],
+      ["Catedral da Sé",-2.52808,-44.30432],
+      ["Estádio Castelão",-2.54876,-44.26095],
+      ["Ponte José Sarney",-2.52103,-44.30352],
+      ["Teatro Arthur Azevedo",-2.52905,-44.30248],
+      ["Universidade Federal do Maranhão",-2.55794,-44.30953],
+      ["Fonte do Ribeirão",-2.52796,-44.302],
+      ["Praça Gonçalves Dias",-2.52388,-44.29618]
+    ]
+  },
+  "teresina": {
+    "name": "Teresina", "uf": "PI", "scale": 5, "vscale": 3, "origin": [-5.0904,-42.81687], "biome": "cerrado",
+    "bake": { "west": -42.862, "east": -42.7177, "south": -5.1718, "north": -5.0271, "zoom": 14, "step": 10, "landBase": "auto", "landStep": "auto", "waterStep": 0.5, "water": true, "blur": 2, "bank": 150, "pondMax": 18, "lineMax": 15, "bigRivers": [["parna",250],["poti",80]] },
+    "places": [
+      ["Praça Marechal Deodoro",-5.0904,-42.81687],
+      ["Ponte Estaiada João Isidoro França",-5.06987,-42.8024],
+      ["Encontro dos Rios",-5.0366,-42.83909],
+      ["Parque Potycabana",-5.08482,-42.7923],
+      ["Igreja de São Benedito",-5.09029,-42.81088],
+      ["Catedral Nossa Senhora das Dores",-5.09541,-42.81323],
+      ["Estádio Albertão",-5.11614,-42.79287],
+      ["Mercado Central",-5.09014,-42.81881],
+      ["Universidade Federal do Piauí",-5.04759,-42.77957],
+      ["Palácio de Karnak",-5.09119,-42.81158],
+      ["Central de Artesanato Mestre Dezinho",-5.09269,-42.81247],
+      ["Parque Zoobotânico de Teresina",-5.03905,-42.77236]
+    ]
+  },
+  "vitoria": {
+    "name": "Vitória", "uf": "ES", "scale": 5, "vscale": 4, "origin": [-20.32002,-40.33546], "biome": "litoral", "coast": true, "hilly": true, "treeHill": 60,
+    "bake": { "west": -40.3929, "east": -40.2492, "south": -20.3924, "north": -20.2477, "zoom": 14, "step": 10, "landBase": 0, "landStep": "auto", "waterStep": 1, "water": true, "sea": true, "blur": 2, "bank": 60, "pondMax": 18, "lineMax": 15 },
+    "places": [
+      ["Praça Costa Pereira",-20.32002,-40.33546],
+      ["Convento da Penha",-20.32932,-40.28707],
+      ["Terceira Ponte",-20.32558,-40.28285],
+      ["Praia de Camburi",-20.26744,-40.26867],
+      ["Praia do Canto",-20.29829,-40.29466],
+      ["Parque Moscoso",-20.31995,-40.34271],
+      ["Catedral Metropolitana de Vitória",-20.31995,-40.3371],
+      ["Palácio Anchieta",-20.32128,-40.3398],
+      ["Morro do Moreno",-20.32587,-40.27716],
+      ["Ilha do Boi",-20.31054,-40.28073],
+      ["Praia da Costa",-20.33454,-40.28163],
+      ["Universidade Federal do Espírito Santo",-20.27716,-40.30451],
+      ["Pedra dos Dois Olhos",-20.30131,-40.32854]
+    ]
+  }
+}

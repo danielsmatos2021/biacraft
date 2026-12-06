@@ -1,0 +1,15 @@
+{
+  "id": "cuiaba",
+  "name": "Cuiabá",
+  "west": -56.2,
+  "east": -55.93,
+  "south": -15.72,
+  "north": -15.5,
+  "width": 2895,
+  "height": 2433,
+  "landStep": 1,
+  "waterStep": 0.5,
+  "source": "Terrain Tiles (AWS Open Data: SRTM, GMTED, ETOPO1…)",
+  "landBase": 140,
+  "water": "OpenStreetMap (ODbL), via Overpass API"
+}

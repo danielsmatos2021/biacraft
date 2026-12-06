@@ -1,0 +1,14 @@
+{
+  "id": "saoluis",
+  "name": "São Luís",
+  "west": -44.3425,
+  "east": -44.1896,
+  "south": -2.5993,
+  "north": -2.4727,
+  "width": 1700,
+  "height": 1400,
+  "landStep": 1,
+  "waterStep": 1,
+  "source": "Terrain Tiles (AWS Open Data: SRTM, GMTED, ETOPO1…)",
+  "water": "OpenStreetMap (ODbL), via Overpass API"
+}

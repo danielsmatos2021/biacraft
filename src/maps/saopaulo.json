@@ -1,0 +1,15 @@
+{
+  "id": "saopaulo",
+  "name": "São Paulo",
+  "west": -46.7017,
+  "east": -46.5841,
+  "south": -23.6137,
+  "north": -23.5142,
+  "width": 1200,
+  "height": 1100,
+  "landStep": 1,
+  "waterStep": 0.5,
+  "source": "Terrain Tiles (AWS Open Data: SRTM, GMTED, ETOPO1…)",
+  "landBase": 720.7,
+  "water": "OpenStreetMap (ODbL), via Overpass API"
+}

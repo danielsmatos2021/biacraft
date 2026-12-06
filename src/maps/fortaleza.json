@@ -1,0 +1,14 @@
+{
+  "id": "fortaleza",
+  "name": "Fortaleza",
+  "west": -38.5726,
+  "east": -38.4466,
+  "south": -3.8134,
+  "north": -3.7003,
+  "width": 1400,
+  "height": 1251,
+  "landStep": 1,
+  "waterStep": 1,
+  "source": "Terrain Tiles (AWS Open Data: SRTM, GMTED, ETOPO1…)",
+  "water": "OpenStreetMap (ODbL), via Overpass API"
+}

@@ -1,0 +1,14 @@
+{
+  "id": "salvador",
+  "name": "Salvador",
+  "west": -38.541,
+  "east": -38.3843,
+  "south": -13.0193,
+  "north": -12.8927,
+  "width": 1700,
+  "height": 1400,
+  "landStep": 1,
+  "waterStep": 1,
+  "source": "Terrain Tiles (AWS Open Data: SRTM, GMTED, ETOPO1…)",
+  "water": "OpenStreetMap (ODbL), via Overpass API"
+}

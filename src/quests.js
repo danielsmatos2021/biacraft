@@ -1,3 +1,4 @@
+import { userLS } from './userspace.js';
 // Missões: uma trilha de tarefas que ensina o jogo (madeira → mesa → picareta → pedra → fornalha → ferro →
 // cavernas → cristal). Todas contam ao mesmo tempo; o painel mostra a próxima não feita. J abre a lista.
 import { B } from './blocks.js';
@@ -39,7 +40,7 @@ export class Quests {
     this.done = new Set();
     this.hidden = false;
     try {
-      const d = JSON.parse(localStorage.getItem(key) || 'null');
+      const d = JSON.parse(userLS.getItem(key) || 'null');
       if (d) { this.progress = d.p || {}; this.done = new Set(d.d || []); this.hidden = !!d.h; }
     } catch { /* */ }
     this.box = document.getElementById('quest');
@@ -47,7 +48,7 @@ export class Quests {
     this.box.addEventListener('click', () => this.toggleList());
     this.render();
   }
-  save() { try { localStorage.setItem(this.key, JSON.stringify({ p: this.progress, d: [...this.done], h: this.hidden })); } catch { /* */ } }
+  save() { try { userLS.setItem(this.key, JSON.stringify({ p: this.progress, d: [...this.done], h: this.hidden })); } catch { /* */ } }
 
   emit(type, value, n = 1) {
     for (const q of QUESTS) {

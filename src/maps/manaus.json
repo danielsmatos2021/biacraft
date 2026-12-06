@@ -1,0 +1,15 @@
+{
+  "id": "manaus",
+  "name": "Manaus",
+  "west": -60.1224,
+  "east": -59.8885,
+  "south": -3.1755,
+  "north": -3.0398,
+  "width": 2600,
+  "height": 1500,
+  "landStep": 1,
+  "waterStep": 0.5,
+  "source": "Terrain Tiles (AWS Open Data: SRTM, GMTED, ETOPO1…)",
+  "landBase": 6.8,
+  "water": "OpenStreetMap (ODbL), via Overpass API"
+}

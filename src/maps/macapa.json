@@ -1,0 +1,14 @@
+{
+  "id": "macapa",
+  "name": "Macapá",
+  "west": -51.1386,
+  "east": -51.0128,
+  "south": -0.0413,
+  "north": 0.1034,
+  "width": 1400,
+  "height": 1600,
+  "landStep": 1,
+  "waterStep": 1,
+  "source": "Terrain Tiles (AWS Open Data: SRTM, GMTED, ETOPO1…)",
+  "water": "OpenStreetMap (ODbL), via Overpass API"
+}

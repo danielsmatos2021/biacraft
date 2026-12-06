@@ -1,0 +1,14 @@
+{
+  "id": "florianopolis",
+  "name": "Florianópolis",
+  "west": -48.6005,
+  "east": -48.4384,
+  "south": -27.67,
+  "north": -27.5253,
+  "width": 1599,
+  "height": 1600,
+  "landStep": 3,
+  "waterStep": 1,
+  "source": "Terrain Tiles (AWS Open Data: SRTM, GMTED, ETOPO1…)",
+  "water": "OpenStreetMap (ODbL), via Overpass API"
+}

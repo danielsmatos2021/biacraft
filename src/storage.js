@@ -1,15 +1,15 @@
+import { userLS, DB_NAME } from './userspace.js';
 // Onde o jogo guarda o progresso (mundo, inventário, vida, baús e fornalhas).
 //
-// Fica no IndexedDB (sem o limite de ~5 MB do localStorage). Ao abrir, tudo é carregado para a memória, então
+// Fica no IndexedDB (sem o limite de ~5 MB do userLS). Ao abrir, tudo é carregado para a memória, então
 // o resto do jogo lê de forma síncrona (store.get) e grava com store.set; a gravação no disco acontece em seguida.
-// Na primeira vez, os saves antigos do localStorage são copiados para cá.
+// Na primeira vez, os saves antigos do userLS são copiados para cá.
 //
 // Também faz a "cópia do mundo": um arquivo .biacraft (JSON compactado com gzip) com todos os saves deste aparelho,
 // para guardar fora do navegador e restaurar depois.
 
-const DB_NAME = 'biacraft';
 const STORE = 'kv';
-// configurações pequenas que continuam no localStorage (são lidas antes do jogo abrir)
+// configurações pequenas que continuam no userLS (são lidas antes do jogo abrir)
 const LS_PREFIX = 'voxel-realista-';
 // chaves grandes (progresso) que moram no IndexedDB
 const BIG = /^voxel-realista-(edits|inv|stats|containers)-?/;
@@ -53,26 +53,28 @@ export const store = {
 
   // chamada uma vez, antes de criar o mundo
   async init() {
+    if (this.inited) return; // a conta pode abrir antes (para trazer o mundo da nuvem)
+    this.inited = true;
     try {
       db = await openDb();
       const keys = await tx('readonly', (s) => s.getAllKeys());
       const vals = await tx('readonly', (s) => s.getAll());
       keys.forEach((k, i) => cache.set(k, vals[i]));
-      // migração: saves antigos do localStorage que ainda não estão aqui
+      // migração: saves antigos do userLS que ainda não estão aqui
       const moved = [];
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (BIG.test(k) && !cache.has(k)) { cache.set(k, localStorage.getItem(k)); moved.push(k); }
+      for (let i = 0; i < userLS.length; i++) {
+        const k = userLS.key(i);
+        if (BIG.test(k) && !cache.has(k)) { cache.set(k, userLS.getItem(k)); moved.push(k); }
       }
       if (moved.length) {
         await tx('readwrite', (s) => { for (const k of moved) s.put(cache.get(k), k); });
-        // só apaga do localStorage depois de gravado com sucesso
-        for (const k of moved) localStorage.removeItem(k);
+        // só apaga do userLS depois de gravado com sucesso
+        for (const k of moved) userLS.removeItem(k);
       }
       this.ready = true;
     } catch (e) {
-      // sem IndexedDB (modo privado antigo etc.): segue usando o localStorage
-      console.warn('IndexedDB indisponível, usando localStorage', e);
+      // sem IndexedDB (modo privado antigo etc.): segue usando o userLS
+      console.warn('IndexedDB indisponível, usando userLS', e);
       db = null;
     }
     // pede ao navegador para não apagar os dados sozinho quando faltar espaço
@@ -84,13 +86,13 @@ export const store = {
   },
 
   get(key) {
-    if (!db) { try { return localStorage.getItem(key); } catch { return null; } }
+    if (!db) { try { return userLS.getItem(key); } catch { return null; } }
     return cache.has(key) ? cache.get(key) : null;
   },
 
   set(key, value) {
     if (!db) {
-      try { localStorage.setItem(key, value); } catch (e) { fail(e); }
+      try { userLS.setItem(key, value); } catch (e) { fail(e); }
       return;
     }
     cache.set(key, value);
@@ -99,14 +101,14 @@ export const store = {
 
   remove(key) {
     cache.delete(key);
-    try { localStorage.removeItem(key); } catch { /* */ }
+    try { userLS.removeItem(key); } catch { /* */ }
     if (db) tx('readwrite', (s) => s.delete(key)).catch(fail);
   },
 
   // todas as chaves guardadas (para apagar um mundo inteiro)
   keys() {
     const out = new Set(cache.keys());
-    try { for (let i = 0; i < localStorage.length; i++) out.add(localStorage.key(i)); } catch { /* */ }
+    try { for (let i = 0; i < userLS.length; i++) out.add(userLS.key(i)); } catch { /* */ }
     return [...out];
   },
 
@@ -116,14 +118,14 @@ export const store = {
 
 // ---------- Cópia do mundo (arquivo .biacraft) ----------
 
-// junta tudo deste aparelho: progresso (IndexedDB) + configurações (localStorage)
+// junta tudo deste aparelho: progresso (IndexedDB) + configurações (userLS)
 export function snapshot() {
   const data = {};
   for (const [k, v] of cache) data[k] = v;
   try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (k.startsWith(LS_PREFIX)) data[k] = localStorage.getItem(k);
+    for (let i = 0; i < userLS.length; i++) {
+      const k = userLS.key(i);
+      if (k.startsWith(LS_PREFIX)) data[k] = userLS.getItem(k);
     }
   } catch { /* */ }
   return { format: 'biacraft', version: 1, date: new Date().toISOString(), data };
@@ -164,6 +166,11 @@ export async function downloadBackup() {
   return blob.size;
 }
 
+// este aparelho tem algum mundo salvo desta conta?
+export function hasLocalWorld() {
+  return store.keys().some((k) => /^voxel-realista-(edits|inv|stats)/.test(k));
+}
+
 // lê um arquivo .biacraft e devolve o conteúdo já conferido
 export async function readBackup(fileOrBlob) {
   let obj;
@@ -184,7 +191,7 @@ export async function restoreBackup(obj) {
   }
   // configurações: remove as atuais e põe as da cópia
   const old = [];
-  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith(LS_PREFIX)) old.push(k); }
-  for (const k of old) if (!(db && BIG.test(k))) localStorage.removeItem(k);
-  for (const [k, v] of db ? small : entries) localStorage.setItem(k, v);
+  for (let i = 0; i < userLS.length; i++) { const k = userLS.key(i); if (k.startsWith(LS_PREFIX)) old.push(k); }
+  for (const k of old) if (!(db && BIG.test(k))) userLS.removeItem(k);
+  for (const [k, v] of db ? small : entries) userLS.setItem(k, v);
 }

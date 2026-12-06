@@ -4,7 +4,8 @@ import { I } from './items.js';
 import { store } from './storage.js';
 
 export const MAX = 20;
-export const FOOD = { [I.MEAT]: 4, [I.COOKED_MEAT]: 10, [I.BREAD]: 7, [I.APPLE]: 4 }; // quanto cada comida recupera
+export const FOOD = { [I.MEAT]: 4, [I.COOKED_MEAT]: 10, [I.BREAD]: 7, [I.APPLE]: 4, // quanto cada comida recupera
+  [I.MELON_SLICE]: 3, [I.PUMPKIN_PIE]: 9, [I.MUSHROOM_STEW]: 8, [I.GOLDEN_APPLE]: 8 };
 
 export class Stats {
   constructor(key) {
@@ -33,6 +34,8 @@ export class Stats {
 
   eat(id) {
     const v = FOOD[id];
+    // maçã dourada: pode comer mesmo sem fome e cura toda a vida
+    if (id === I.GOLDEN_APPLE && v) { this.health = MAX; this.hunger = Math.min(MAX, this.hunger + v); this.changed(); return true; }
     if (!v || this.hunger >= MAX) return false;
     this.hunger = Math.min(MAX, this.hunger + v);
     this.changed();

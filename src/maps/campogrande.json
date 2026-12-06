@@ -1,0 +1,15 @@
+{
+  "id": "campogrande",
+  "name": "Campo Grande",
+  "west": -54.693,
+  "east": -54.5395,
+  "south": -20.5371,
+  "north": -20.3924,
+  "width": 1601,
+  "height": 1600,
+  "landStep": 2,
+  "waterStep": 0.5,
+  "source": "Terrain Tiles (AWS Open Data: SRTM, GMTED, ETOPO1…)",
+  "landBase": 495.8,
+  "water": "OpenStreetMap (ODbL), via Overpass API"
+}

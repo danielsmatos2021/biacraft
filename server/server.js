@@ -5,7 +5,8 @@
 //   npm run server                      (porta 8787)
 //   PORT=9000 TYPE=desert SCALE=0.5 npm run server
 //
-// Tipos: mixed (variado), normal, plains, desert, mountains. Tamanho: 1, 0.5 ou 0.25 (metros por bloco).
+// Tipos: mixed (variado), normal, plains, desert, mountains e as cidades com relevo real (rio, cuiaba, saopaulo… ver src/maps/regions.json). Tamanho: 1, 0.5 ou 0.25 (metros por bloco).
+import './env.js'; // configurações em .env (MP_ACCESS_TOKEN, ADMIN_EMAIL…)
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,6 +16,9 @@ import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { applyOps } from '../src/invsync.js';
+import { initAccounts, userByToken, accessOf } from './accounts.js';
+import { handleApi } from './api.js';
+import { initCloud } from './cloud.js';
 
 const __dir = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.join(__dir, '..', 'dist');
@@ -22,6 +26,10 @@ const DATA = process.env.DATA_DIR || path.join(__dir, 'data'); // DATA_DIR: outr
 const FILE = path.join(DATA, 'world.json');
 const PORT = +(process.env.PORT || 8787);
 const DAY_LENGTH = 1200; // segundos (igual ao cliente)
+// contas de jogador (cadastro, teste grátis, pagamento). REQUIRE_LOGIN=0 deixa o multijogador sem conta (rede de casa).
+initAccounts(DATA);
+initCloud(DATA);
+const REQUIRE_LOGIN = process.env.REQUIRE_LOGIN !== '0';
 
 // ---------- mundo ----------
 let world = { seed: 20261130, scale: 0.5, type: 'normal', time: 0.3, edits: {}, containers: {}, players: {}, inv: null, markers: [], pvp: false }; // inv: inventário de todos
@@ -30,7 +38,12 @@ if (process.env.SEED) world.seed = +process.env.SEED;
 if (process.env.SCALE) world.scale = +process.env.SCALE;
 if (process.env.TYPE) world.type = process.env.TYPE;
 if (![1, 0.5, 0.25].includes(world.scale)) world.scale = 0.5;
-if (!['mixed', 'normal', 'plains', 'desert', 'mountains'].includes(world.type)) world.type = 'normal';
+// cidades com relevo real: as de src/maps/regions.json cujo mapa já foi gerado (igual ao menu do jogo)
+const CITY_TYPES = (() => {
+  const dir = path.join(__dir, '..', 'src', 'maps');
+  try { return Object.keys(JSON.parse(fs.readFileSync(path.join(dir, 'regions.json'), 'utf8'))).filter((id) => fs.existsSync(path.join(dir, id + '.png'))); } catch { return ['rio', 'cuiaba']; }
+})();
+if (!['mixed', 'normal', 'plains', 'desert', 'mountains', ...CITY_TYPES].includes(world.type)) world.type = 'normal';
 
 let saveT = null;
 function save() {
@@ -129,8 +142,11 @@ const isLocal = (req) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.s
 const SITE_ORIGINS = ['https://danielsmatos2021.github.io'];
 const trustedOrigin = (o) => !o || SITE_ORIGINS.includes(o) || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
 
-const server = http.createServer((req, res) => {
-  const url = decodeURIComponent((req.url || '/').split('?')[0]);
+const server = http.createServer(async (req, res) => {
+  let url;
+  try { url = decodeURIComponent((req.url || '/').split('?')[0]); } catch { res.writeHead(400); res.end(); return; }
+  // contas, pagamento e painel do admin
+  if (await handleApi(req, res, url, SITE_ORIGINS)) return;
   // pré-checagem do Chrome quando um site https (GitHub Pages) chama o servidor em localhost
   if (req.method === 'OPTIONS') {
     const o = req.headers.origin;
@@ -159,6 +175,7 @@ const server = http.createServer((req, res) => {
     res.end(JSON.stringify({ craft: true, port: PORT, ips: lanIps(), online: players.size, type: world.type, scale: world.scale }));
     return;
   }
+  if (url === '/admin') { res.writeHead(302, { location: '/admin.html' }); res.end(); return; }
   let file = path.normalize(path.join(DIST, url === '/' ? 'index.html' : url));
   if (!file.startsWith(DIST)) { res.writeHead(403); res.end(); return; }
   fs.readFile(file, (err, buf) => {
@@ -230,6 +247,16 @@ wss.on('connection', (ws) => {
     try { m = JSON.parse(raw); } catch { return; }
     if (!m || typeof m.t !== 'string') return;
     if (m.t === 'hello' && !me) {
+      // só entra quem tem conta com acesso (pagou, foi liberado ou ainda está no teste grátis)
+      if (REQUIRE_LOGIN) {
+        const u = userByToken(m.token);
+        const a = u ? accessOf(u) : null;
+        if (a !== 'full' && a !== 'trial') {
+          send(ws, { t: 'denied', why: !u ? 'Entre na sua conta para jogar no multijogador.' : a === 'blocked' ? 'Esta conta foi bloqueada.' : 'O tempo de teste acabou. Faça o pagamento para continuar jogando.' });
+          ws.close();
+          return;
+        }
+      }
       let name = clean(m.name, 20) || 'Jogador ' + id;
       // mesmo nome já conectado: ganha um número (senão os dois dividiriam o mesmo inventário)
       const taken = (n) => [...players.values()].some((p) => p.name.toLowerCase() === n.toLowerCase());

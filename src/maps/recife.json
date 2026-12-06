@@ -1,0 +1,14 @@
+{
+  "id": "recife",
+  "name": "Recife",
+  "west": -34.9798,
+  "east": -34.8438,
+  "south": -8.1538,
+  "north": -8.0001,
+  "width": 1499,
+  "height": 1700,
+  "landStep": 1,
+  "waterStep": 1,
+  "source": "Terrain Tiles (AWS Open Data: SRTM, GMTED, ETOPO1…)",
+  "water": "OpenStreetMap (ODbL), via Overpass API"
+}

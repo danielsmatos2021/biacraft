@@ -1,0 +1,15 @@
+{
+  "id": "portovelho",
+  "name": "Porto Velho",
+  "west": -63.9528,
+  "east": -63.8165,
+  "south": -8.8439,
+  "north": -8.7083,
+  "width": 1500,
+  "height": 1499,
+  "landStep": 1,
+  "waterStep": 0.5,
+  "source": "Terrain Tiles (AWS Open Data: SRTM, GMTED, ETOPO1…)",
+  "landBase": 53.8,
+  "water": "OpenStreetMap (ODbL), via Overpass API"
+}

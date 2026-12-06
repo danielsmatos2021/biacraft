@@ -607,6 +607,190 @@ function wheatStalks(u, v, o, ripe) {
   set(o, 0, 0, 0, 0, 1, 0);
 }
 
+// ---------- objetos novos (texturas mais simples, em 128 px) ----------
+// flor genérica: pétalas em volta de um miolo, na cor dada
+function flowerC(u, v, o, petal, center, petals = 5, size = 0.15) {
+  const cy = 0.7, du = u - 0.5, dv = v - cy, r = Math.hypot(du, dv);
+  const ang = Math.atan2(dv, du);
+  const edge = size * (0.75 + 0.25 * Math.abs(Math.cos(ang * petals / 2)));
+  if (r < edge) {
+    if (r < size * 0.3) { set(o, center[0], center[1], center[2], 1, 0.8); return; }
+    const k = 0.75 + 0.25 * (r / edge) + tn.fbm(u, v, 16, 2) * 0.12;
+    set(o, petal[0] * k, petal[1] * k, petal[2] * k, 0.8 - r * 2, 0.6); return;
+  }
+  const stemX = 0.5 + Math.sin(v * 5) * 0.015;
+  if (v < cy - 0.05 && Math.abs(u - stemX) < 0.014) { set(o, 0.16, 0.34, 0.08, 0.6, 0.7); return; }
+  for (const [lx, ly, a] of [[0.42, 0.28, 0.7], [0.58, 0.36, -0.7]]) {
+    const x = u - lx, y = v - ly;
+    const rx = x * Math.cos(a) - y * Math.sin(a), ry = x * Math.sin(a) + y * Math.cos(a);
+    if ((rx * rx) / 0.006 + (ry * ry) / 0.0012 < 1) { set(o, 0.18, 0.38, 0.09, 0.6, 0.7); return; }
+  }
+  set(o, 0, 0, 0, 0, 1, 0);
+}
+// cogumelo: chapéu arredondado sobre um pé
+function mushroom(u, v, o, cap, dots) {
+  const du = (u - 0.5) / 0.3, dv = (v - 0.42) / 0.2;
+  if (dv > 0 && du * du + dv * dv < 1) {
+    const [f1, , id] = tn.worley(u, v, 6);
+    const spot = dots && id > 0.45 && f1 < 0.07;
+    const k = 0.8 + dv * 0.3 + tn.fbm(u, v, 12, 2) * 0.1;
+    if (spot) { set(o, 0.95, 0.93, 0.88, 1, 0.6); return; }
+    set(o, cap[0] * k, cap[1] * k, cap[2] * k, 0.7 + dv * 0.3, 0.6); return;
+  }
+  if (v < 0.44 && v > 0.08 && Math.abs(u - 0.5) < 0.07) {
+    const k = 0.85 + tn.fbm(u, v, 24, 2) * 0.15;
+    set(o, 0.88 * k, 0.84 * k, 0.74 * k, 0.6, 0.7); return;
+  }
+  set(o, 0, 0, 0, 0, 1, 0);
+}
+// casca de abóbora / melancia: gomos verticais
+function ribbed(u, v, o, base, dark, ribs) {
+  const rib = Math.abs(Math.sin(u * Math.PI * ribs));
+  const n = tn.fbm(u, v, 8, 3), n2 = tn2.fbm(u, v, 40, 2);
+  const k = (0.75 + rib * 0.25) * (0.9 + n * 0.15 + n2 * 0.06);
+  const c = [lerp(dark[0], base[0], rib), lerp(dark[1], base[1], rib), lerp(dark[2], base[2], rib)];
+  set(o, c[0] * k, c[1] * k, c[2] * k, rib * 0.7 + n * 0.3, 0.6);
+}
+// fardo: palha em fios
+function straw(u, v, o, along) {
+  const s = along === 'v' ? tn.fbmA(u, v, 48, 4, 3) : tn.fbmA(u, v, 4, 48, 3);
+  const n = tn2.fbm(u, v, 6, 2);
+  const k = 0.7 + s * 0.4 + (n - 0.5) * 0.1;
+  set(o, 0.86 * k, 0.70 * k, 0.28 * k, s, 0.9);
+}
+Object.assign(GEN, {
+  // concreto: liso e claro (as cores vêm do tingimento de cada bloco)
+  concrete(u, v, o) {
+    const n = tn.fbm(u, v, 6, 3), g = tn2.fbmA(u, v, 96, 96, 1);
+    const c = 0.86 + (n - 0.5) * 0.06 + (g - 0.5) * 0.05;
+    set(o, c, c, c, n * 0.3 + g * 0.2, 0.75);
+  },
+  marble(u, v, o) {
+    const w = tn.fbm(u, v, 3, 5, 0.6);
+    const vein = smooth(0.03, 0, Math.abs(Math.sin((u * 2 + v + w * 3) * Math.PI)) * 0.25);
+    const c = 0.93 - vein * 0.35 + (tn2.fbm(u, v, 24, 2) - 0.5) * 0.03;
+    set(o, c, c * 0.99, c * 0.97, 0.5 - vein * 0.3, 0.25);
+  },
+  roof_tiles(u, v, o) {
+    const row = Math.floor(v * 4), lv = fract(v * 4), uu = u * 4 + (row % 2) * 0.5, lu = fract(uu);
+    const round = Math.sqrt(Math.max(0, 1 - (2 * lu - 1) ** 2));
+    const shade = 0.55 + round * 0.45 - smooth(0.25, 0, lv) * 0.25;
+    const id = tn.hash(Math.floor(uu), row), n = tn2.fbm(u, v, 24, 2);
+    const k = shade * (0.85 + id * 0.2 + (n - 0.5) * 0.1);
+    set(o, 0.70 * k, 0.30 * k, 0.18 * k, round * 0.7 + lv * 0.3, 0.7);
+  },
+  smooth_stone(u, v, o) { smoothStone(u, v, o, 0.04); },
+  lamp(u, v, o) {
+    // vidro amarelado com grade de metal escuro
+    const e = Math.min(u, v, 1 - u, 1 - v);
+    const bar = Math.min(Math.abs(u - 0.5), Math.abs(v - 0.5));
+    if (e < 0.07 || bar < 0.03) { const n = tn.fbm(u, v, 12, 2); set(o, 0.18 + n * 0.05, 0.16 + n * 0.05, 0.14, 0.8, 0.5); return; }
+    const glow = 0.85 + tn.fbm(u, v, 5, 3) * 0.2;
+    set(o, 1.0 * glow, 0.86 * glow, 0.5 * glow, 0.2, 0.3);
+  },
+  pumpkin_side(u, v, o) { ribbed(u, v, o, [0.95, 0.55, 0.12], [0.62, 0.30, 0.05], 3); },
+  pumpkin_top(u, v, o) {
+    const r = Math.hypot(u - 0.5, v - 0.5);
+    if (r < 0.07) { set(o, 0.32, 0.24, 0.1, 1, 0.8); return; }
+    const a = Math.atan2(v - 0.5, u - 0.5);
+    const rib = Math.abs(Math.sin(a * 4));
+    const k = (0.75 + rib * 0.25) * (0.9 + tn.fbm(u, v, 8, 3) * 0.15);
+    set(o, 0.9 * k, 0.5 * k, 0.1 * k, rib, 0.6);
+  },
+  pumpkin_face(u, v, o) {
+    ribbed(u, v, o, [0.95, 0.55, 0.12], [0.62, 0.30, 0.05], 3);
+    // olhos triangulares e boca sorridente (acesos por dentro)
+    const eye = (cx) => { const x = Math.abs(u - cx), y = v - 0.6; return y > 0 && y < 0.16 && x < (0.16 - y) * 0.6; };
+    const mouthY = 0.3 + Math.pow((u - 0.5) * 2, 2) * 0.08;
+    const inMouth = u > 0.22 && u < 0.78 && Math.abs(v - mouthY) < 0.055;
+    const tooth = v > mouthY && (Math.abs(u - 0.4) < 0.03 || Math.abs(u - 0.6) < 0.03); // dentinhos em cima
+    const mouth = inMouth && !tooth;
+    if (eye(0.32) || eye(0.68) || mouth) { const g = 0.9 + tn.fbm(u, v, 10, 2) * 0.1; set(o, 1.0 * g, 0.78 * g, 0.25 * g, 0, 0.4); }
+  },
+  melon_side(u, v, o) {
+    const stripe = Math.abs(Math.sin((u + tn.fbm(u, v, 4, 3) * 0.08) * Math.PI * 5));
+    const n = tn2.fbm(u, v, 20, 2);
+    const k = 0.85 + n * 0.15;
+    if (stripe > 0.7) set(o, 0.12 * k, 0.32 * k, 0.08 * k, 0.4, 0.5); else set(o, 0.35 * k, 0.62 * k, 0.2 * k, 0.6, 0.5);
+  },
+  melon_top(u, v, o) {
+    const r = Math.hypot(u - 0.5, v - 0.5);
+    const ring = Math.abs(Math.sin(r * Math.PI * 7));
+    const k = 0.85 + tn.fbm(u, v, 12, 2) * 0.15;
+    set(o, lerp(0.15, 0.35, ring) * k, lerp(0.38, 0.6, ring) * k, 0.12 * k, ring * 0.5, 0.5);
+  },
+  hay_side(u, v, o) {
+    straw(u, v, o, 'v');
+    // duas faixas de corda vermelha
+    if (Math.abs(v - 0.28) < 0.05 || Math.abs(v - 0.72) < 0.05) { const t = tn.fbmA(u, v, 32, 4, 2); set(o, 0.55 * (0.7 + t * 0.4), 0.12, 0.08, 0.9, 0.7); }
+  },
+  hay_top(u, v, o) { straw(u, v, o, 'u'); },
+  gold_ore(u, v, o) { ore(u, v, o, [0.98, 0.80, 0.22], 0.38); },
+  gold_block(u, v, o) {
+    const e = Math.min(u, v, 1 - u, 1 - v);
+    const bevel = smooth(0, 0.07, e);
+    const brush = tn.fbmA(u, v, 64, 2, 2) * 0.08;
+    const c = 0.82 + brush + (1 - bevel) * -0.18;
+    set(o, 1.0 * c, 0.78 * c, 0.22 * c, bevel * 0.5 + brush, 0.25);
+  },
+  ice(u, v, o) {
+    const [f1, f2] = tn.worley(u, v, 4);
+    const crack = smooth(0.02, 0, f2 - f1);
+    const n = tn2.fbm(u, v, 6, 3);
+    const c = 0.82 + n * 0.1 + crack * 0.12;
+    set(o, 0.70 * c, 0.86 * c, 1.0 * c, 0.4 + crack * 0.4, 0.1);
+  },
+  mushroom_red(u, v, o) { mushroom(u, v, o, [0.82, 0.12, 0.1], true); },
+  mushroom_brown(u, v, o) { mushroom(u, v, o, [0.55, 0.38, 0.24], false); },
+  flower_blue(u, v, o) { flowerC(u, v, o, [0.25, 0.42, 0.95], [0.15, 0.15, 0.4], 8, 0.15); },
+  flower_pink(u, v, o) { flowerC(u, v, o, [0.98, 0.5, 0.72], [0.95, 0.85, 0.3], 6, 0.14); },
+  flower_white(u, v, o) { flowerC(u, v, o, [0.97, 0.97, 0.95], [0.98, 0.8, 0.1], 12, 0.15); },
+  bounce(u, v, o) {
+    // gelatina verde com um núcleo mais escuro
+    const e = Math.min(u, v, 1 - u, 1 - v);
+    const n = tn.fbm(u, v, 5, 3);
+    const ring = e > 0.22 && e < 0.28 ? 0.85 : 1;
+    const inner = e > 0.28 ? 0.82 : 1;
+    const k = (0.8 + n * 0.2) * ring * inner;
+    set(o, 0.42 * k, 0.86 * k, 0.38 * k, 0.4 + n * 0.3, 0.15);
+  },
+  note_block(u, v, o) {
+    GEN.planks ? GEN.planks(u, v, o) : set(o, 0.5, 0.35, 0.2, 0.5, 0.8);
+    o.r *= 0.7; o.g *= 0.55; o.b *= 0.5;
+    // nota musical ♪ no centro
+    const head = ((u - 0.42) / 0.11) ** 2 + ((v - 0.33) / 0.08) ** 2 < 1;
+    const stem = u > 0.5 && u < 0.545 && v > 0.33 && v < 0.75;
+    const flag = v > 0.62 && v < 0.75 && u > 0.5 && u < 0.5 + (0.75 - v) * 1.4 + 0.04;
+    if (head || stem || flag) set(o, 0.12, 0.08, 0.06, 1, 0.6);
+  },
+  checker(u, v, o) {
+    const on = (Math.floor(u * 2) + Math.floor(v * 2)) % 2 === 0;
+    const n = tn.fbm(u, v, 8, 2);
+    const c = on ? 0.92 + n * 0.05 : 0.1 + n * 0.05;
+    set(o, c, c, c, on ? 0.6 : 0.4, 0.35);
+  },
+  // alvo: anéis vermelhos e brancos sobre palha
+  target(u, v, o) {
+    const r = Math.hypot(u - 0.5, v - 0.5);
+    const n = tn.fbm(u, v, 10, 2);
+    if (r > 0.47) { const k = 0.8 + n * 0.2; set(o, 0.85 * k, 0.72 * k, 0.38 * k, 0.5, 0.9); return; }
+    const ring = Math.floor(r / 0.094);
+    const red = ring % 2 === 0;
+    const k = 0.9 + n * 0.1;
+    if (red) set(o, 0.86 * k, 0.16 * k, 0.13 * k, 0.5, 0.6); else set(o, 0.95 * k, 0.94 * k, 0.9 * k, 0.5, 0.6);
+  },
+  rainbow(u, v, o) {
+    const bands = [[0.9, 0.15, 0.15], [0.98, 0.55, 0.1], [0.98, 0.88, 0.15], [0.25, 0.75, 0.25], [0.2, 0.45, 0.95], [0.55, 0.25, 0.85]];
+    const b = bands[Math.min(5, Math.floor(v * 6))];
+    const k = 0.88 + tn.fbm(u, v, 10, 2) * 0.12;
+    set(o, b[0] * k, b[1] * k, b[2] * k, fract(v * 6) * 0.5, 0.5);
+  },
+});
+// resolução menor para as texturas simples (gera 4x mais rápido e usa 1/4 da memória no tablet)
+const LOWRES = new Set(['concrete', 'marble', 'roof_tiles', 'smooth_stone', 'lamp', 'pumpkin_side', 'pumpkin_top', 'pumpkin_face',
+  'melon_side', 'melon_top', 'hay_side', 'hay_top', 'gold_ore', 'gold_block', 'ice', 'mushroom_red', 'mushroom_brown',
+  'flower_blue', 'flower_pink', 'flower_white', 'bounce', 'note_block', 'checker', 'rainbow', 'target']);
+
 const NORMAL_STRENGTH = {
   stone: 3.0, cobble: 5, dirt: 3, gravel: 4, grass_top: 2.5, grass_side: 3, sand: 1.8,
   log_side: 5, log_top: 2.5, leaves: 3, planks: 3, glass: 2, snow: 1.2, snow_side: 2, brick: 4, water: 1.5,
@@ -624,6 +808,7 @@ export function textureKeys() {
 export function makeTextureSet(key, anisotropy = 8) {
   if (cache.has(key)) return cache.get(key);
   const gen = GEN[key];
+  const N = LOWRES.has(key) ? 128 : 256;
   const albedo = new Uint8Array(N * N * 4);
   const normal = new Uint8Array(N * N * 4);
   const rough = new Uint8Array(N * N * 4);

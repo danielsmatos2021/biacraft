@@ -1,5 +1,5 @@
 // Inventário: 36 espaços (0–8 = barra rápida, 9–35 = mochila), pilhas de até 64.
-import { B, BLOCKS } from './blocks.js';
+import { B, BLOCKS, COLORS, GLASS_COLORS, SOFA_COLORS } from './blocks.js';
 import { I, ITEMS, nameOf, maxStack } from './items.js';
 import { blockIcon } from './icons.js';
 import { SMELT, FUEL, smeltOf, COOK_TIME } from './containers.js';
@@ -13,7 +13,23 @@ export const PALETTE = [B.GRASS, B.DIRT, B.STONE, B.COBBLE, B.GRAVEL, B.SAND, B.
   B.COAL_ORE, B.IRON_ORE, B.IRON_BLOCK, B.CACTUS, B.DEAD_BUSH, I.STICK, I.COAL, I.CHARCOAL, I.IRON_INGOT, I.LEATHER, I.FEATHER, I.MEAT, I.COOKED_MEAT,
   B.BED, B.SIGN, B.FARMLAND, B.CRYSTAL_ORE, B.CRYSTAL_BLOCK, B.MOSSY_COBBLE, I.SEEDS, I.WHEAT, I.BREAD, I.APPLE, I.HOE, I.CRYSTAL,
   I.LEATHER_ARMOR, I.IRON_ARMOR, I.CRYSTAL_ARMOR, I.CRYSTAL_PICKAXE, I.CRYSTAL_AXE, I.CRYSTAL_SHOVEL, I.CRYSTAL_SWORD,
-  I.BUCKET, I.WATER_BUCKET, B.WATER, B.SAND, B.GRAVEL, I.WOOD_SWORD, I.STONE_SWORD, I.IRON_PICKAXE, I.IRON_AXE, I.IRON_SHOVEL, I.IRON_SWORD, I.WOOD_PICKAXE, I.WOOD_AXE, I.WOOD_SHOVEL, I.STONE_PICKAXE, I.STONE_AXE, I.STONE_SHOVEL];
+  I.BUCKET, I.WATER_BUCKET, B.WATER, I.WOOD_SWORD, I.STONE_SWORD, I.IRON_PICKAXE, I.IRON_AXE, I.IRON_SHOVEL, I.IRON_SWORD, I.WOOD_PICKAXE, I.WOOD_AXE, I.WOOD_SHOVEL, I.STONE_PICKAXE, I.STONE_AXE, I.STONE_SHOVEL,
+  // objetos novos
+  ...COLORS.map((_, i) => B.WOOL_C + i), ...Array.from({ length: 11 }, (_, i) => B.CONCRETE_C + i), ...GLASS_COLORS.map((_, i) => B.GLASS_C + i),
+  B.DARK_PLANKS, B.LIGHT_PLANKS, B.MARBLE, B.ROOF, B.SMOOTH_STONE, B.CHECKER, B.RAINBOW, B.ICE, B.LAMP, B.PUMPKIN, B.JACK_O_LANTERN,
+  B.MELON, B.HAY, B.GOLD_ORE, B.GOLD_BLOCK, B.BOUNCE, B.NOTE, B.MUSHROOM_RED, B.MUSHROOM_BROWN, B.FLOWER_BLUE, B.FLOWER_PINK, B.FLOWER_WHITE,
+  I.GOLD_INGOT, I.MELON_SLICE, I.PUMPKIN_PIE, I.MUSHROOM_STEW, I.GOLDEN_APPLE,
+  // casa e móveis
+  ...[0, 1, 2, 3].map((i) => B.STAIRS + i * 4), ...[0, 1, 2, 3].map((i) => B.SLAB + i), B.DOOR, B.LADDER,
+  I.BOW, I.CROSSBOW, I.ARROW, I.SPEAR, I.BRUSH, I.TREASURE_MAP, I.BOAT, I.MINECART, B.RAIL, B.TARGET, B.SNOW_LAYER,
+  B.FENCE, B.FENCE + 1, B.FENCE + 2, B.FENCE + 3, B.GATE, B.WINDOW,
+  B.CHAIR, B.DINING_TABLE, B.WARDROBE, ...SOFA_COLORS.map((_, i) => B.SOFA + i * 4), ...Array.from({ length: 11 }, (_, i) => B.CARPET + i)];
+
+// "tintas" de cada cor (mesma ordem de COLORS em blocks.js)
+const DYES = [
+  [B.FLOWER_RED], [B.FLOWER_RED, B.FLOWER_YELLOW], [B.FLOWER_YELLOW], [B.TALL_GRASS], [B.CACTUS],
+  [B.FLOWER_BLUE, B.FLOWER_WHITE], [B.FLOWER_BLUE], [B.FLOWER_BLUE, B.FLOWER_RED], [B.FLOWER_PINK], [I.COAL],
+];
 
 // Receitas. Com `shape` a posição importa (pode ser espelhada); com `in` só contam os ingredientes.
 // Receitas maiores que 2x2 só funcionam na mesa de trabalho.
@@ -58,6 +74,66 @@ export const RECIPES = [
   { shape: ['# #', '###', '###'], key: { '#': I.LEATHER }, out: I.LEATHER_ARMOR, n: 1 },
   { shape: ['# #', '###', '###'], key: { '#': I.IRON_INGOT }, out: I.IRON_ARMOR, n: 1 },
   { shape: ['# #', '###', '###'], key: { '#': I.CRYSTAL }, out: I.CRYSTAL_ARMOR, n: 1 },
+  // ---------- objetos novos ----------
+  // cores: lã + tinta (flores, cacto, carvão…); concreto = areia + cascalho + tinta; vidro + tinta
+  ...COLORS.flatMap((_, i) => [
+    { in: [B.WOOL, ...DYES[i]], out: B.WOOL_C + i, n: 1 },
+    { in: [B.SAND, B.GRAVEL, ...DYES[i]], out: B.CONCRETE_C + 1 + i, n: 2 },
+  ]),
+  { in: [B.SAND, B.GRAVEL, B.FLOWER_WHITE], out: B.CONCRETE_C, n: 2 },
+  ...GLASS_COLORS.map((c, i) => ({ in: [B.GLASS, ...DYES[c]], out: B.GLASS_C + i, n: 1 })),
+  { in: [B.WOOL, B.FLOWER_WHITE], out: B.WOOL, n: 1 },
+  { in: [B.PLANKS, I.COAL], out: B.DARK_PLANKS, n: 2 },
+  { in: [B.PLANKS, I.CHARCOAL], out: B.DARK_PLANKS, n: 2 },
+  { in: [B.PLANKS, B.FLOWER_WHITE], out: B.LIGHT_PLANKS, n: 2 },
+  { in: [B.STONE, B.STONE, B.SAND, B.SAND], out: B.MARBLE, n: 2 },
+  { shape: ['###'], key: { '#': B.BRICK }, out: B.ROOF, n: 4 },
+  { shape: ['GGG', 'GTG', 'GGG'], key: { G: B.GLASS, T: B.TORCH }, out: B.LAMP, n: 2 },
+  { in: [B.PUMPKIN, B.TORCH], out: B.JACK_O_LANTERN, n: 1 },
+  { shape: ['WWW', 'WWW', 'WWW'], key: { W: I.WHEAT }, out: B.HAY, n: 1 },
+  { in: [B.HAY], out: I.WHEAT, n: 9 },
+  { shape: ['###', '###', '###'], key: { '#': I.GOLD_INGOT }, out: B.GOLD_BLOCK, n: 1 },
+  { in: [B.GOLD_BLOCK], out: I.GOLD_INGOT, n: 9 },
+  { shape: ['##', '##'], key: { '#': B.SNOW }, out: B.ICE, n: 1 },
+  { in: [I.FEATHER, B.WOOL, B.CACTUS], out: B.BOUNCE, n: 2 },
+  { shape: ['###', '#i#', '###'], key: { '#': B.PLANKS, i: I.IRON_INGOT }, out: B.NOTE, n: 1 },
+  { shape: ['WC', 'CW'], key: { W: B.WOOL, C: I.COAL }, out: B.CHECKER, n: 4 },
+  { in: [B.FLOWER_RED, B.FLOWER_YELLOW, B.FLOWER_BLUE, B.WOOL], out: B.RAINBOW, n: 4 },
+  { shape: ['MMM', 'MMM', 'MMM'], key: { M: I.MELON_SLICE }, out: B.MELON, n: 1 },
+  // ---------- casa e móveis ----------
+  ...[B.PLANKS, B.COBBLE, B.BRICK, B.STONE_BRICK].map((m, i) => ({ shape: ['#  ', '## ', '###'], key: { '#': m }, out: B.STAIRS + i * 4, n: 4 })),
+  ...[B.PLANKS, B.COBBLE, B.STONE_BRICK, B.SMOOTH_STONE].map((m, i) => ({ shape: ['###'], key: { '#': m }, out: B.SLAB + i, n: 6 })),
+  { shape: ['##', '##', '##'], key: { '#': B.PLANKS }, out: B.DOOR, n: 1 },
+  { shape: ['| |', '|||', '| |'], key: { '|': I.STICK }, out: B.LADDER, n: 1 },
+  { shape: ['#  ', '###', '| |'], key: { '#': B.PLANKS, '|': I.STICK }, out: B.CHAIR, n: 2 },
+  { shape: ['###', '| |', '| |'], key: { '#': B.PLANKS, '|': I.STICK }, out: B.DINING_TABLE, n: 1 },
+  { shape: ['##', '##', '##'], key: { '#': B.DARK_PLANKS }, out: B.WARDROBE, n: 1 },
+  ...SOFA_COLORS.map((c, i) => ({ shape: ['W  ', 'WWW', '###'], key: { W: B.WOOL_C + c, '#': B.PLANKS }, out: B.SOFA + i * 4, n: 1 })),
+  { shape: ['WW'], key: { W: B.WOOL }, out: B.CARPET, n: 3 },
+  { shape: ['#|#', '#|#'], key: { '#': B.PLANKS, '|': I.STICK }, out: B.FENCE, n: 3 },
+  { shape: ['#|#', '#|#'], key: { '#': B.DARK_PLANKS, '|': I.STICK }, out: B.FENCE + 1, n: 3 },
+  { shape: ['###', '###'], key: { '#': B.COBBLE }, out: B.FENCE + 2, n: 6 },
+  { shape: ['###', '###'], key: { '#': B.BRICK }, out: B.FENCE + 3, n: 6 },
+  { shape: ['|#|', '|#|'], key: { '#': B.PLANKS, '|': I.STICK }, out: B.GATE, n: 1 },
+  { shape: ['|G|'], key: { G: B.GLASS, '|': I.STICK }, out: B.WINDOW, n: 2 },
+  { shape: ['W', '|', '|'], key: { W: B.WOOL, '|': I.STICK }, out: I.BRUSH, n: 1 },
+  // aventura
+  { shape: ['FW'], key: { F: I.FEATHER, W: B.WOOL }, out: I.TREASURE_MAP, n: 1 },
+  { shape: ['# #', '###'], key: { '#': B.PLANKS }, out: I.BOAT, n: 1 },
+  { shape: ['i i', 'iii'], key: { i: I.IRON_INGOT }, out: I.MINECART, n: 1 },
+  { shape: ['i i', 'i|i', 'i i'], key: { i: I.IRON_INGOT, '|': I.STICK }, out: B.RAIL, n: 16 },
+  { shape: [' R ', 'RHR', ' R '], key: { R: B.WOOL_C, H: B.HAY }, out: B.TARGET, n: 1 },
+  { shape: ['SSS'], key: { S: B.SNOW }, out: B.SNOW_LAYER, n: 6 },
+  // armas
+  { shape: [' |', '|W', ' |'], key: { '|': I.STICK, W: B.WOOL }, out: I.BOW, n: 1 },
+  { shape: ['C', '|', 'F'], key: { C: B.COBBLE, '|': I.STICK, F: I.FEATHER }, out: I.ARROW, n: 4 },
+  { shape: ['|i|', ' W ', ' | '], key: { '|': I.STICK, i: I.IRON_INGOT, W: B.WOOL }, out: I.CROSSBOW, n: 1 },
+  { shape: ['  i', ' | ', '|  '], key: { '|': I.STICK, i: I.IRON_INGOT }, out: I.SPEAR, n: 1 },
+  ...COLORS.map((_, i) => ({ shape: ['WW'], key: { W: B.WOOL_C + i }, out: B.CARPET + 1 + i, n: 3 })),
+  // comidas
+  { in: [B.PUMPKIN, I.WHEAT], out: I.PUMPKIN_PIE, n: 2 },
+  { in: [B.MUSHROOM_RED, B.MUSHROOM_BROWN], out: I.MUSHROOM_STEW, n: 1 },
+  { shape: ['GGG', 'GAG', 'GGG'], key: { G: I.GOLD_INGOT, A: I.APPLE }, out: I.GOLDEN_APPLE, n: 1 },
 ];
 const sig = (ids) => ids.slice().sort((a, b) => a - b).join(',');
 for (const r of RECIPES) {
@@ -115,12 +191,17 @@ export function dropOf(block) {
   if (block === B.FURNACE_LIT) return B.FURNACE;
   if (block === B.COAL_ORE) return I.COAL;
   if (block === B.DEAD_BUSH) return Math.random() < 0.5 ? I.STICK : null;
+  if (block === B.MELON) return I.MELON_SLICE;
+  if (block === B.ICE) return null; // gelo quebra e some
+  if (block === B.PART) return null;
+  if (BLOCKS[block]?.base !== undefined) return BLOCKS[block].base; // peça virada: volta a ser a peça do inventário
   if (BLOCKS[block]?.liquid || block === B.AIR || block === B.TALL_GRASS) return null;
   return block;
 }
 // itens a mais (trigo maduro dá sementes também)
 export function extraDrops(block) {
   if (block === B.WHEAT3) return [[I.SEEDS, 1 + Math.floor(Math.random() * 2)]];
+  if (block === B.MELON) return [[I.MELON_SLICE, 2 + Math.floor(Math.random() * 3)]];
   return [];
 }
 

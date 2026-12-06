@@ -4,3 +4,4 @@ server/data/
 server/bin/
 *.log
 .env
+scripts/.tiles/

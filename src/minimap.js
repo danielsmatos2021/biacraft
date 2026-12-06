@@ -1,3 +1,4 @@
+import { userLS } from './userspace.js';
 // Minimapa: terreno visto de cima (gira junto com o jogador), você no centro e os outros jogadores
 // como pontos com o nome. Quem está longe aparece na borda com a distância. M muda o tamanho.
 import { B, BLOCKS } from './blocks.js';
@@ -14,6 +15,13 @@ const COLORS = {
   [B.IRON_BLOCK]: [212, 212, 218], [B.CACTUS]: [70, 128, 58],
 };
 const WATER = [46, 92, 168];
+// cor de bloco novo (campo "color" em blocks.js), em cache
+const hexCache = new Map();
+const hexColor = (h) => {
+  if (!h) return null;
+  if (!hexCache.has(h)) hexCache.set(h, [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
+  return hexCache.get(h);
+};
 const SIZES = [0, 170, 330]; // escondido, normal, grande
 const RANGE = [0, 48, 110];   // raio em metros
 // cor fixa por nome
@@ -29,14 +37,14 @@ export class Minimap {
     this.ctx = el.getContext('2d');
     this.cache = new Map(); // chunk -> { ver, canvas 16x16 }
     this.mode = 1;
-    try { const m = +localStorage.getItem('voxel-realista-minimap'); if ([0, 1, 2].includes(m) && localStorage.getItem('voxel-realista-minimap') !== null) this.mode = m; } catch { /* */ }
+    try { const m = +userLS.getItem('voxel-realista-minimap'); if ([0, 1, 2].includes(m) && userLS.getItem('voxel-realista-minimap') !== null) this.mode = m; } catch { /* */ }
     this.t = 0;
     this.apply();
   }
 
   toggle() {
     this.mode = (this.mode + 1) % 3;
-    try { localStorage.setItem('voxel-realista-minimap', String(this.mode)); } catch { /* */ }
+    try { userLS.setItem('voxel-realista-minimap', String(this.mode)); } catch { /* */ }
     this.apply();
     return this.mode;
   }
@@ -76,7 +84,7 @@ export class Minimap {
         const k = 1 - Math.min(0.45, d * 0.035 * S * 2);
         col = WATER.map((v) => v * k);
       } else {
-        col = COLORS[b] || [120, 120, 120];
+        col = COLORS[b] || hexColor(BLOCKS[b].color) || [120, 120, 120];
         // mais alto = mais claro; borda norte mais baixa = sombra (relevo)
         let k = 0.82 + Math.max(-0.25, Math.min(0.3, (y - SEA) * S / 60));
         const north = z > 0 ? tops[(z - 1) * CS + x] : y;

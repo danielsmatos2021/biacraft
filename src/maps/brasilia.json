@@ -1,0 +1,15 @@
+{
+  "id": "brasilia",
+  "name": "Brasília",
+  "west": -47.9563,
+  "east": -47.7789,
+  "south": -15.8905,
+  "north": -15.7368,
+  "width": 1900,
+  "height": 1700,
+  "landStep": 1,
+  "waterStep": 0.5,
+  "source": "Terrain Tiles (AWS Open Data: SRTM, GMTED, ETOPO1…)",
+  "landBase": 1001,
+  "water": "OpenStreetMap (ODbL), via Overpass API"
+}

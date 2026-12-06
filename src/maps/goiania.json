@@ -1,0 +1,15 @@
+{
+  "id": "goiania",
+  "name": "Goiânia",
+  "west": -49.3314,
+  "east": -49.1813,
+  "south": -16.7533,
+  "north": -16.6086,
+  "width": 1601,
+  "height": 1600,
+  "landStep": 1,
+  "waterStep": 0.5,
+  "source": "Terrain Tiles (AWS Open Data: SRTM, GMTED, ETOPO1…)",
+  "landBase": 692,
+  "water": "OpenStreetMap (ODbL), via Overpass API"
+}

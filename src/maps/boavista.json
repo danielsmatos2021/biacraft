@@ -1,0 +1,15 @@
+{
+  "id": "boavista",
+  "name": "Boa Vista",
+  "west": -60.7785,
+  "east": -60.6435,
+  "south": 2.7569,
+  "north": 2.8835,
+  "width": 1501,
+  "height": 1400,
+  "landStep": 1,
+  "waterStep": 0.5,
+  "source": "Terrain Tiles (AWS Open Data: SRTM, GMTED, ETOPO1…)",
+  "landBase": 59.9,
+  "water": "OpenStreetMap (ODbL), via Overpass API"
+}

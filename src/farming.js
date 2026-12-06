@@ -13,7 +13,8 @@ export class Farming {
     if (BLOCKS[b]?.crop) this.crops.add(k); else this.crops.delete(k);
   }
   // authority: este computador decide o crescimento
-  update(dt, authority, onPop) {
+  // rain: chovendo, cresce duas vezes mais rápido
+  update(dt, authority, onPop, rain = false) {
     this.t -= dt;
     if (this.t > 0 || !authority) return;
     this.t = 2;
@@ -24,7 +25,7 @@ export class Farming {
       if (!BLOCKS[b]?.crop) { this.crops.delete(k); continue; }
       if (this.world.getBlock(x, y - 1, z) !== B.FARMLAND) { this.world.setBlock(x, y, z, B.AIR); if (onPop) onPop(x, y, z, b); continue; }
       // cada fase leva ~45 s em média
-      if (b < B.WHEAT3 && Math.random() < 2 / 45) this.world.setBlock(x, y, z, b + 1);
+      if (b < B.WHEAT3 && Math.random() < (rain ? 4 : 2) / 45) this.world.setBlock(x, y, z, b + 1);
     }
   }
 }

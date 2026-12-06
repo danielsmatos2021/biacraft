@@ -11,6 +11,9 @@ export const SMELT = [
   { in: B.LOG, out: I.CHARCOAL },
   { in: B.IRON_ORE, out: I.IRON_INGOT },
   { in: B.SANDSTONE, out: B.SAND },
+  { in: B.GOLD_ORE, out: I.GOLD_INGOT },
+  { in: B.STONE, out: B.SMOOTH_STONE },
+  { in: B.SNOW, out: B.ICE },
 ];
 export const smeltOf = (id) => SMELT.find((r) => r.in === id) || null;
 // combustível: segundos de queima
@@ -18,7 +21,8 @@ export const FUEL = {
   [I.COAL]: 80, [I.CHARCOAL]: 80, [B.LOG]: 15, [B.PLANKS]: 15, [I.STICK]: 5,
   [B.TABLE]: 15, [B.CHEST]: 15, [B.BOOKSHELF]: 15, [I.WOOD_PICKAXE]: 10, [I.WOOD_AXE]: 10,
   [I.WOOD_SHOVEL]: 10, [I.WOOD_SWORD]: 10, [B.LEAVES]: 2, [B.DEAD_BUSH]: 3,
-  [B.SIGN]: 10, [B.BED]: 10, [I.WHEAT]: 4,
+  [B.SIGN]: 10, [B.BED]: 10, [I.WHEAT]: 4, [B.DARK_PLANKS]: 15, [B.LIGHT_PLANKS]: 15, [B.HAY]: 20, [B.NOTE]: 15,
+  [B.STAIRS]: 10, [B.SLAB]: 7, [B.DOOR]: 10, [B.LADDER]: 8, [B.CHAIR]: 10, [B.DINING_TABLE]: 15, [B.WARDROBE]: 15, [B.FENCE]: 8, [B.FENCE + 1]: 8, [B.GATE]: 10,
 };
 export const COOK_TIME = 5;
 

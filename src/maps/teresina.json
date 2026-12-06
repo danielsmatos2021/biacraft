@@ -1,0 +1,15 @@
+{
+  "id": "teresina",
+  "name": "Teresina",
+  "west": -42.862,
+  "east": -42.7177,
+  "south": -5.1718,
+  "north": -5.0271,
+  "width": 1600,
+  "height": 1600,
+  "landStep": 1,
+  "waterStep": 0.5,
+  "source": "Terrain Tiles (AWS Open Data: SRTM, GMTED, ETOPO1…)",
+  "landBase": 56.1,
+  "water": "OpenStreetMap (ODbL), via Overpass API"
+}

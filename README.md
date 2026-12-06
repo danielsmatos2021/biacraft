@@ -1,6 +1,6 @@
 # BiaCraft
 
-*O mundo da Beatriz* — jogo de blocos (voxel) em primeira pessoa com visual realista, feito com Three.js.
+*Construa o seu mundo, bloco por bloco* — jogo de blocos (voxel) em primeira pessoa com visual realista, feito com Three.js.
 
 ## Como rodar
 
@@ -80,6 +80,35 @@ No modo criativo não há fome.
 No menu (Esc) escolha **Tipo de mundo**: Normal, Planície com natureza (plana, bosques e flores), Deserto plano
 (dunas, cactos, oásis) ou Montanhas. Cada tipo tem seu próprio save.
 
+## Rio de Janeiro (relevo real)
+
+No tipo de mundo **"Rio de Janeiro (relevo real)"** o terreno é o relevo de verdade da cidade, em escala **1:14** (1 metro do jogo
+= 14 metros reais, igual na horizontal e na vertical). Lá estão os maciços da Tijuca, da Pedra Branca e do Gericinó, o Pão de Açúcar, o Corcovado
+com uma estátua de braços abertos no alto, a Pedra da Gávea, as praias, a Lagoa e a Baía de Guanabara com a Ilha do Governador e Niterói.
+Você nasce na areia de Copacabana, e os pontos conhecidos já vêm marcados no mapa. Digite **`/ir Cristo Redentor`**, **`/ir Pão de Açúcar`**
+etc. para ir direto (o `/ir` vai a qualquer lugar marcado). Dica: aumente a distância de visão nas opções para ver mais longe.
+
+O relevo vem dos *Terrain Tiles* (dados abertos na AWS: SRTM/NASA, GMTED, ETOPO1 — ~30 m de detalhe). Para gerar o mapa de novo:
+`node scripts/bake-map.mjs` (cria `src/maps/rio.png` e `rio.json`). O SRTM arredonda os picos estreitos (o Pão de Açúcar fica com
+~300 m em vez de 396 m).
+
+**Prédios:** os ~350 mil prédios do OpenStreetMap estão no mapa (torres na orla, Centro mais alto, casas de telhado no subúrbio,
+o anel do Maracanã e o Sambódromo). Como em 1:14 um prédio de 35 m teria só 2,5 m, as alturas são exageradas (×2,5 até 40 m
+reais, ×1,3 acima disso) para a cidade ser reconhecível. Para gerar de novo: `node scripts/bake-buildings.mjs` (baixa do
+Overpass, guarda em `scripts/.tiles/`; `ONLY_CACHED=1` usa só o que já foi baixado) → `src/maps/rio-buildings.bin`. Sem esse
+arquivo o mundo abre normalmente, só sem prédios. Ruas não aparecem.
+
+## Capitais do Brasil (relevo real)
+
+No menu, em **"Cidades do Brasil (relevo real)"**, há também Cuiabá e as outras capitais: Aracaju, Belém, Belo Horizonte,
+Boa Vista, Brasília, Campo Grande, Curitiba, Florianópolis, Fortaleza, Goiânia, João Pessoa, Macapá, Maceió, Manaus,
+Natal, Palmas, Porto Alegre, Porto Velho, Recife, Rio Branco, Salvador, São Luís, São Paulo, Teresina e Vitória. Cada uma
+é o centro da cidade (uns 15–20 km), em escala 1:5, com relevo, rios, mar, prédios, ruas e lugares conhecidos marcados.
+Você nasce numa praça ou ponto famoso do centro. Só aparecem no menu as cidades cujo mapa já foi gerado.
+
+Tudo de cada cidade fica em `src/maps/regions.json` (nome, origem, área, escala, marcadores). Para gerar (ou acrescentar
+uma cidade nova): `node scripts/bake-map.mjs <id>`, depois `bake-buildings.mjs <id>` e `bake-roads.mjs <id>`.
+
 ## Gravidade e água
 
 Areia e cascalho caem quando ficam sem apoio. A água corre: quebrando um bloco que a segura ela escorre, cai por
@@ -111,6 +140,74 @@ Ela continua trabalhando com a janela fechada e acende enquanto queima. Assa: ca
 Quebrar blocos leva tempo; a ferramenta certa acelera (picareta: pedra/minérios; machado: madeira; pá: terra/areia).
 As ferramentas se desgastam (madeira 60 usos, pedra 132, ferro 250). Tochas iluminam à noite.
 
+## Objetos para construir
+
+- **10 cores** de lã, concreto e (6 cores de) vidro. Os tingidores são flores e plantas (vermelha, amarela, azul,
+  rosa, grama, cacto, carvão…). Lã + tingidor; areia + cascalho + tingidor = 2 concretos; vidro + tingidor.
+- Tábuas escuras (tábuas + carvão) e claras (tábuas + flor branca), mármore, telhado (3 tijolos), pedra polida (fornalha).
+- **Lâmpada** (vidro em volta de uma tocha) e **abóbora iluminada** (abóbora + tocha) brilham no escuro.
+- **Bloco saltitante** (pena + lã + cacto): pula alto. **Bloco musical** (tábuas em volta de barra de ferro):
+  clique direito toca uma nota; o bloco de baixo muda o som.
+- Xadrez, arco-íris, feno, gelo (4 neves ou neve na fornalha), bloco de ouro.
+- No mundo aparecem flores novas (azul, rosa, branca), cogumelos, abóboras, melancias e **minério de ouro** fundo na pedra
+  (fornalha → barra de ouro).
+- Comidas: fatia de melancia, torta de abóbora, ensopado de cogumelos e **maçã dourada** (8 barras de ouro em volta de
+  uma maçã — recupera toda a vida).
+
+## Armas
+
+- **Arco** (3 gravetos + 1 lã, na mesa) e **besta** (gravetos + lã + barra de ferro): com o arco ou a besta na mão,
+  o botão direito (no tablet, *colocar*) atira uma flecha para onde a mira aponta. A flecha cai com a distância,
+  acerta animais e monstros (arco: 6 de dano; besta: 9, mais rápida e mais lenta para recarregar) e crava nos blocos.
+  Depois de 3 segundos cravada, quase sempre vira item no chão para pegar de volta (no criativo não gasta flecha).
+- **Flecha** (pedregulho + graveto + pena, em coluna → 4).
+- **Lança** (2 gravetos + barra de ferro, na diagonal): bate 7, mais que a espada de ferro.
+
+As flechas ficam em `src/arrows.js`. No multijogador o dano vale para todos, mas só quem atirou vê a flecha voando.
+
+## Pincel, bichos de estimação e aventuras
+
+- **Pincel** (lã + 2 gravetos, em coluna): botão direito num bloco pinta com a cor escolhida; mirando o céu, abre a
+  paleta de cores. Lã, concreto, vidro, tapete e sofá trocam de cor; os outros blocos cheios viram concreto da cor.
+- **Cachorro e gato** aparecem soltos pelo mundo. Dê carne (crua ou assada) até ele confiar: aí ele ganha um nome e
+  vira seu bicho de estimação — segue você (e aparece do seu lado se ficar longe), senta/levanta com o botão direito,
+  ganha carinho com o esquerdo e não se machuca. O cachorro defende você dos monstros. Ficam salvos com o mundo.
+- **Mapa do tesouro** (pena + lã): botão direito marca um X a 40–100 m. Uma seta no alto da tela mostra o caminho;
+  cave embaixo do X e abra o baú (ouro, cristal, maçã dourada, flechas… e às vezes outro mapa).
+- **Alvo** (palha + 4 lãs vermelhas): flechas no alvo valem 1 a 10 pontos (na mosca!).
+- **Barco** (5 tábuas em U): botão direito na água coloca; botão direito no barco sobe. Ele vai para onde você olha;
+  para a frente acelera, pular desce.
+- **Trilho** (ferro + graveto → 16) e **carrinho** (5 barras de ferro): os trilhos se ligam sozinhos (retas, curvas e
+  rampas de um bloco). Coloque o carrinho no trilho e suba: para a frente acelera, para trás freia (e dá ré).
+- **Clima**: depois da chuva aparece um arco-íris; chovendo, a plantação cresce duas vezes mais rápido e o balde
+  vazio, mirando o céu ao ar livre, enche com água da chuva; quando neva (no alto das montanhas), a neve vai se
+  acumulando no chão.
+
+Barcos, carrinhos, bichos de estimação e o tesouro ficam salvos por mundo (só no jogo de um jogador; no multijogador
+cada um vê só os seus veículos).
+
+## Casa e móveis
+
+Peças com formato próprio (shapes.js). Ficam viradas para quem coloca, e os móveis têm tamanho real em metros
+(com blocos de 50 cm a cama ocupa 2×4 células, a mesa 2×2, o guarda-roupa 2×1×4).
+
+- **Escadas** de madeira, pedregulho, tijolo e tijolos de pedra (6 blocos em degrau → 4). Sobem-se andando.
+- **Lajes** (meio bloco) de madeira, pedregulho, tijolos de pedra e pedra polida (3 em linha → 6).
+- **Porta** (6 tábuas, 2×3): coloca uma porta de 1 m × 2 m; clique direito abre e fecha (a folha inteira gira na dobradiça, para o lado oposto de quem abre).
+- **Escada de mão** (gravetos em H): encosta na parede clicada e sobe até 3 m; ande para a frente ou pule para subir, Shift desce. Na escada o boneco fica mais fino e vai para o meio dela, então passa por um buraco de 1 bloco no teto; no topo ainda sobe um pouco para alcançar o piso de cima.
+- **Cama** (como antes, agora com colchão, cobertor e travesseiro), **cadeira**, **mesa**, **guarda-roupa** (6 tábuas escuras)
+  e **sofá** em 4 cores (lã colorida + tábuas). Clique direito na cadeira ou no sofá para **sentar**; ande ou pule para levantar.
+- **Tapetes** em 11 cores (2 lãs da mesma cor → 3).
+- **Cercas** de madeira clara e escura (tábuas + gravetos `#|#` em 2 linhas → 3) e **muros** de pedregulho e de tijolo
+  (6 blocos → 6). Têm 1 m de altura, ligam-se sozinhos entre si, aos portões e às paredes, e não dá para pular por cima.
+- **Portão** (gravetos + tábuas `|#|` em 2 linhas): 1 m × 1 m, abre em duas folhas com o clique direito.
+- **Tocha**: fica no que você clicar — em pé no chão (ou em cima de cerca, mesa…), de cabeça para baixo no teto
+  e inclinada na parede. Se o bloco que a segura quebrar, ela cai junto.
+- **Janela** (graveto + vidro + graveto → 2): vidro com moldura; janelas vizinhas se juntam numa janela maior.
+
+Os ids 160–247 são dessas peças (100–159 ficam para itens). Cada direção é um id; o móvel guarda o modelo na
+célula âncora e preenche o resto com `PART` (invisível e sólido). Quebrar qualquer parte remove o móvel inteiro.
+
 ## Onde o jogo fica salvo
 
 Tudo é salvo sozinho no aparelho (IndexedDB do navegador; saves antigos do localStorage são migrados na primeira vez).
@@ -123,6 +220,44 @@ Se uma gravação falhar, aparece um aviso no alto da tela.
 - **📂 Carregar cópia** troca os mundos deste aparelho pelos da cópia. Serve também para levar o mundo do PC para o tablet.
 
 O menu mostra há quantos dias foi a última cópia (fica amarelo depois de 7 dias).
+
+## Contas, teste grátis e pagamento
+
+Para jogar é preciso **criar uma conta** (nome, e-mail e senha) ou **entrar** numa que já existe.
+Cada conta nova joga **30 minutos grátis** (só conta o tempo com o jogo aberto, fora do menu). Quando o tempo acaba, o jogo pausa e
+aparece o **pagamento único de R$ 10,90** por cartão, pelo Checkout Transparente do Mercado Pago (o número do cartão vai direto para o
+Mercado Pago; o servidor só recebe um token). Pago ou liberado pelo admin, joga para sempre — inclusive sem internet no mesmo aparelho.
+
+**Cada conta tem o próprio mundo:** mundos, inventário, personagem e configurações ficam separados por conta no aparelho
+(um banco IndexedDB por conta e chaves com o prefixo da conta). Os saves de antes das contas são copiados para a primeira conta que
+entrar no aparelho; os originais continuam guardados. O mundo do multijogador continua sendo um só, compartilhado por quem entra no servidor.
+
+**Mundo na nuvem:** em "Seu mundo" no menu, **☁️ Salvar na nuvem** guarda uma cópia de todos os mundos da conta no servidor
+(`server/data/cloud/`, uma cópia por conta, máximo 30 MB, ajustável com `CLOUD_MAX_MB`) e **⬇️ Baixar da nuvem** traz de volta.
+Ao entrar na conta, se houver mundo na nuvem, o jogo pergunta se quer **baixar e jogar o da nuvem** ou **jogar o deste aparelho**.
+Ao sair da conta, o jogo oferece salvar na nuvem antes.
+
+**Configurar:** copie `.env.example` para `.env` e preencha:
+
+| Variável | O que é |
+|---|---|
+| `ADMIN_EMAIL` | e-mail da conta de administrador (cadastre-se no jogo com ele) |
+| `MP_PUBLIC_KEY` / `MP_ACCESS_TOKEN` | credenciais do Mercado Pago (comece pelas de **teste**) |
+| `PUBLIC_URL` | endereço https público do servidor (o Mercado Pago avisa ali pagamentos que ficaram em análise) |
+| `MP_WEBHOOK_SECRET` | (opcional) assinatura secreta das notificações do Mercado Pago |
+| `TRIAL_MINUTES`, `PRICE` | tempo de teste (30) e preço (10.90) |
+
+Depois `npm start`. As contas ficam em `server/data/accounts.json` (as senhas são guardadas com hash *scrypt*).
+
+**Painel do admin:** abra `/admin.html` (ou o link "painel" no menu do jogo, entrando com a conta admin). Lá dá para ver usuários,
+tempo jogado e pagamentos; **liberar para jogar sem pagar**, tirar a liberação, zerar o teste, bloquear, apagar, tornar admin e conferir
+no Mercado Pago um pagamento que ficou em análise.
+
+**Online:** o servidor precisa estar num endereço **https** (o Mercado Pago exige). Para usar o jogo do GitHub Pages com esse servidor,
+crie a variável `API_URL` no repositório (Settings → Secrets and variables → Actions → Variables) com o endereço do servidor e coloque o
+endereço do site em `CORS_ORIGINS` (o GitHub Pages do projeto já é aceito). No `npm run dev`, as chamadas `/api` vão para o `npm run server`.
+
+O multijogador também exige conta com acesso (`REQUIRE_LOGIN=0` desliga isso, para jogar só na rede de casa).
 
 ## Instalar no tablet (funciona sem internet)
 
@@ -225,3 +360,19 @@ Cloudflare (sem conta) e mostra um link `https://….trycloudflare.com` para cop
 link já cai em "Entrar num jogo". Na primeira vez o servidor baixa o programa oficial `cloudflared` para `server/bin`.
 O link muda a cada vez e para de funcionar quando o servidor fecha. Só o próprio computador do anfitrião consegue ligar
 ou desligar o link.
+
+## Publicar num servidor seu
+
+O script `scripts/publicar-servidor.sh` instala (ou atualiza) o jogo num servidor Ubuntu/Debian, na porta **8787**:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/danielsmatos2021/biacraft/main/scripts/publicar-servidor.sh -o publicar.sh
+sudo bash publicar.sh                            # só http://IP:8787
+sudo DOMINIO=jogo.exemplo.com bash publicar.sh   # também https (Caddy, certificado grátis)
+```
+
+Ele instala o Node 22, baixa o código em `/opt/biacraft`, monta o jogo e cria o serviço `biacraft`, que liga sozinho
+com o servidor e reinicia se cair. Na primeira vez cria `/opt/biacraft/.env` a partir do `.env.example`: preencha
+(admin, Mercado Pago, `PUBLIC_URL`) e rode o script de novo. Contas, pagamentos e mundos ficam em `/var/lib/biacraft`
+(faça backup dessa pasta). Para atualizar depois de um push, rode o mesmo comando. Logs: `journalctl -u biacraft -f`.
+Para instalar nos tablets e jogar sem internet é preciso https (use `DOMINIO`).

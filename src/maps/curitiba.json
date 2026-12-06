@@ -1,0 +1,15 @@
+{
+  "id": "curitiba",
+  "name": "Curitiba",
+  "west": -49.3615,
+  "east": -49.1924,
+  "south": -25.5021,
+  "north": -25.3664,
+  "width": 1700,
+  "height": 1500,
+  "landStep": 1,
+  "waterStep": 0.5,
+  "source": "Terrain Tiles (AWS Open Data: SRTM, GMTED, ETOPO1…)",
+  "landBase": 885.1,
+  "water": "OpenStreetMap (ODbL), via Overpass API"
+}

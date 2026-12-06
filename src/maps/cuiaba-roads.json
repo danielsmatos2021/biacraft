@@ -1,0 +1,26 @@
+{
+  "cell": 0.5,
+  "tile": 64,
+  "width": 11584,
+  "height": 9792,
+  "tilesX": 181,
+  "tilesZ": 153,
+  "x0": -2238,
+  "z0": -2147,
+  "deckStep": 0.5,
+  "classes": {
+    "motorway": 1,
+    "trunk": 2,
+    "primary": 3,
+    "secondary": 4,
+    "tertiary": 5,
+    "residential": 6,
+    "service": 7,
+    "pedestrian": 8,
+    "footway": 9,
+    "rail": 10,
+    "track": 11
+  },
+  "source": "© colaboradores do OpenStreetMap (ODbL), via Overpass API",
+  "ways": 29194
+}

@@ -1,3 +1,5 @@
+import { userLS } from './userspace.js';
+import { CITY_TYPES } from './realmap.js';
 // Configuração do mundo aberto: tamanho do bloco, tipo de relevo, semente e onde ficam os saves.
 //
 // Há o "Mundo principal" (o de sempre: tipo e tamanho escolhidos nas opções, cada combinação com seu save)
@@ -5,17 +7,30 @@
 // No multijogador quem manda é o servidor (tipo e tamanho vêm dele).
 export const SCALE_OPTIONS = [1, 0.5, 0.25];
 export const DEFAULT_SEED = 20261130;
-export const WORLD_TYPES = [
-  ['mixed', 'Variado (vários biomas)'],
-  ['normal', 'Normal (colinas e montanhas)'],
-  ['plains', 'Planície com natureza'],
-  ['desert', 'Deserto plano'],
-  ['mountains', 'Montanhas'],
+// tipos de mundo: os inventados e as cidades com relevo real (só as que já têm mapa gerado, ver realmap.js)
+export const WORLD_TYPE_GROUPS = [
+  ['Mundos', [
+    ['mixed', 'Variado (vários biomas)'],
+    ['normal', 'Normal (colinas e montanhas)'],
+    ['plains', 'Planície com natureza'],
+    ['desert', 'Deserto plano'],
+    ['mountains', 'Montanhas'],
+  ]],
+  ['Cidades do Brasil (relevo real)', CITY_TYPES],
 ];
+export const WORLD_TYPES = WORLD_TYPE_GROUPS.flatMap(([, list]) => list);
+// preenche um <select> com os grupos
+export function fillWorldTypes(sel) {
+  for (const [label, list] of WORLD_TYPE_GROUPS) {
+    const g = document.createElement('optgroup'); g.label = label;
+    for (const [k, name] of list) { const o = document.createElement('option'); o.value = k; o.textContent = name; g.appendChild(o); }
+    sel.appendChild(g);
+  }
+}
 
 const ls = {
-  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch { /* */ } },
+  get(k) { try { return userLS.getItem(k); } catch { return null; } },
+  set(k, v) { try { userLS.setItem(k, v); } catch { /* */ } },
 };
 const MP_MODE = (() => { try { return new URLSearchParams(location.search).has('server'); } catch { return false; } })();
 

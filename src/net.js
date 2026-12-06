@@ -19,12 +19,13 @@ export class Net {
       try { ws = new WebSocket(this.url); } catch (e) { reject(e); return; }
       this.ws = ws;
       const timer = setTimeout(() => reject(new Error('sem resposta do servidor')), 10000);
-      ws.onopen = () => this.send({ t: 'hello', name: this.name, look: this.look || null });
+      ws.onopen = () => this.send({ t: 'hello', name: this.name, look: this.look || null, token: this.token || null });
       ws.onerror = () => { clearTimeout(timer); reject(new Error('não foi possível conectar a ' + this.url)); };
       ws.onclose = () => { if (this.handlers.close) this.handlers.close(); };
       ws.onmessage = (ev) => {
         let m; try { m = JSON.parse(ev.data); } catch { return; }
         if (m.t === 'welcome') { clearTimeout(timer); this.id = m.id; resolve(m); return; }
+        if (m.t === 'denied') { clearTimeout(timer); reject(new Error(m.why || 'acesso negado')); return; }
         const h = this.handlers[m.t];
         if (h) h(m);
       };

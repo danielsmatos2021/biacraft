@@ -1,5 +1,5 @@
 // Sons sintetizados em tempo real com Web Audio (sem arquivos de áudio).
-import { B } from './blocks.js';
+import { B, BLOCKS } from './blocks.js';
 
 // Agrupa blocos por "material sonoro"
 const SOUND = {
@@ -7,8 +7,13 @@ const SOUND = {
   [B.LEAVES]: 'leaves', [B.PLANKS]: 'wood', [B.COBBLE]: 'stone', [B.GLASS]: 'glass', [B.SNOW]: 'snow',
   [B.BRICK]: 'stone', [B.WATER]: 'water', [B.GRAVEL]: 'gravel', [B.TABLE]: 'wood', [B.WOOL]: 'snow', [B.BOOKSHELF]: 'wood', [B.CHEST]: 'wood', [B.TORCH]: 'wood', [B.SANDSTONE]: 'sand', [B.CACTUS]: 'leaves', [B.DEAD_BUSH]: 'leaves',
   [B.TALL_GRASS]: 'leaves', [B.FLOWER_RED]: 'leaves', [B.FLOWER_YELLOW]: 'leaves',
+  [B.DARK_PLANKS]: 'wood', [B.LIGHT_PLANKS]: 'wood', [B.NOTE]: 'wood', [B.PUMPKIN]: 'wood', [B.JACK_O_LANTERN]: 'wood', [B.MELON]: 'wood',
+  [B.HAY]: 'grass', [B.LAMP]: 'glass', [B.ICE]: 'glass', [B.BOUNCE]: 'snow', [B.RAINBOW]: 'snow',
+  [B.MUSHROOM_RED]: 'leaves', [B.MUSHROOM_BROWN]: 'leaves', [B.FLOWER_BLUE]: 'leaves', [B.FLOWER_PINK]: 'leaves', [B.FLOWER_WHITE]: 'leaves',
 };
-export const soundOf = (block) => SOUND[block] || (block >= 31 && block <= 37 ? 'water' : 'stone');
+for (let i = 0; i < 10; i++) SOUND[B.WOOL_C + i] = 'snow';
+for (let i = 0; i < 6; i++) SOUND[B.GLASS_C + i] = 'glass';
+export const soundOf = (block) => SOUND[block] || BLOCKS[block]?.sound || (block >= 31 && block <= 37 ? 'water' : 'stone');
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 const rndi = (a, b) => Math.floor(rnd(a, b + 1));
@@ -301,6 +306,16 @@ export class Audio {
       // sussurro grave e arrastado
       this._voice({ dur: hurt ? 0.4 : 1.6, f0: 70 * p, f1: 55 * p, vib: 3, vibDepth: 4, attack: 0.4, formants: [[300, 3, 1.2], [700, 4, 0.5]], gain: 0.22 * v });
       this._noise({ dur: hurt ? 0.4 : 1.4, type: 'bandpass', freq: 900, q: 1, gain: 0.12 * v });
+    } else if (type === 'dog') {
+      // au-au
+      const n = hurt ? 1 : rndi(1, 2);
+      for (let i = 0; i < n; i++) {
+        this._voice({ t: i * 0.22, dur: 0.13, f0: 330 * p, f1: 210 * p, attack: 0.008, formants: [[700, 4, 1.3], [1600, 6, 0.6]], gain: 0.32 * v });
+        this._noise({ t: i * 0.22, dur: 0.06, type: 'bandpass', freq: 1200, q: 2, gain: 0.12 * v });
+      }
+    } else if (type === 'cat') {
+      // miau
+      this._voice({ dur: hurt ? 0.3 : 0.6, f0: 520 * p, f1: 420 * p, vib: 6, vibDepth: 25, attack: 0.06, formants: [[900, 5, 1.2], [2200, 7, 0.5]], gain: 0.2 * v });
     } else if (type === 'mud') {
       // "glub" molhado
       for (let i = 0; i < (hurt ? 1 : 2); i++) {
@@ -336,6 +351,29 @@ export class Audio {
     this._noise({ dur: 0.12, type: 'bandpass', freq: 500, q: 3, gain: 0.25 });
     this._tone({ t: 0.05, dur: 0.12, freq: 600, end: 900, gain: 0.07, type: 'triangle' });
     this._tone({ t: 0.12, dur: 0.15, freq: 900, end: 1300, gain: 0.06, type: 'triangle' });
+  }
+
+  // bloco musical: nota da escala de Dó maior; o timbre depende do bloco de baixo
+  note(semitones, timbre = 'wood') {
+    if (!this.ctx) return;
+    const freq = 261.63 * Math.pow(2, semitones / 12);
+    if (timbre === 'bell') {
+      this._tone({ dur: 1.4, freq, gain: 0.22, type: 'sine' });
+      this._tone({ dur: 0.9, freq: freq * 2.01, gain: 0.07, type: 'sine' });
+    } else if (timbre === 'stone') {
+      this._tone({ dur: 0.35, freq, gain: 0.12, type: 'square', attack: 0.004 });
+      this._tone({ dur: 0.25, freq: freq / 2, gain: 0.1, type: 'triangle' });
+    } else {
+      this._tone({ dur: 0.7, freq, gain: 0.26, type: 'triangle', attack: 0.003 });
+      this._tone({ dur: 0.25, freq: freq * 2, gain: 0.05, type: 'sine' });
+    }
+  }
+
+  // bloco saltitante
+  boing() {
+    if (!this.ctx) return;
+    this._tone({ dur: 0.35, freq: 180, end: 520, gain: 0.18, type: 'sine' });
+    this._tone({ t: 0.05, dur: 0.25, freq: 360, end: 900, gain: 0.06, type: 'triangle' });
   }
 
   click() {

@@ -1,0 +1,14 @@
+{
+  "id": "vitoria",
+  "name": "Vitória",
+  "west": -40.3929,
+  "east": -40.2492,
+  "south": -20.3924,
+  "north": -20.2477,
+  "width": 1500,
+  "height": 1600,
+  "landStep": 2,
+  "waterStep": 1,
+  "source": "Terrain Tiles (AWS Open Data: SRTM, GMTED, ETOPO1…)",
+  "water": "OpenStreetMap (ODbL), via Overpass API"
+}

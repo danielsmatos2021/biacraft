@@ -1,0 +1,15 @@
+{
+  "id": "belohorizonte",
+  "name": "Belo Horizonte",
+  "west": -44.0145,
+  "east": -43.8616,
+  "south": -19.9771,
+  "north": -19.8233,
+  "width": 1600,
+  "height": 1701,
+  "landStep": 3,
+  "waterStep": 0.5,
+  "source": "Terrain Tiles (AWS Open Data: SRTM, GMTED, ETOPO1…)",
+  "landBase": 790,
+  "water": "OpenStreetMap (ODbL), via Overpass API"
+}

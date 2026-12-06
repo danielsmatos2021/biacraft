@@ -1,0 +1,14 @@
+{
+  "id": "joaopessoa",
+  "name": "João Pessoa",
+  "west": -34.9432,
+  "east": -34.7893,
+  "south": -7.2016,
+  "north": -7.075,
+  "width": 1700,
+  "height": 1400,
+  "landStep": 1,
+  "waterStep": 1,
+  "source": "Terrain Tiles (AWS Open Data: SRTM, GMTED, ETOPO1…)",
+  "water": "OpenStreetMap (ODbL), via Overpass API"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "palmas",
+  "name": "Palmas",
+  "west": -48.4158,
+  "east": -48.2789,
+  "south": -10.284,
+  "north": -10.1303,
+  "width": 1500,
+  "height": 1700,
+  "landStep": 2,
+  "waterStep": 0.5,
+  "source": "Terrain Tiles (AWS Open Data: SRTM, GMTED, ETOPO1…)",
+  "landBase": 199.1,
+  "water": "OpenStreetMap (ODbL), via Overpass API"
+}

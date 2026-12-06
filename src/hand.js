@@ -170,7 +170,7 @@ export class Hand {
   _applyBlock(block) {
     for (const t of Object.values(this.tools)) t.visible = false;
     if (this.plantMesh) this.plantMesh.visible = false;
-    if (ITEMS[block]?.icon) {
+    if (ITEMS[block]?.icon || BLOCKS[block]?.shape) {
       this._plane(new THREE.TextureLoader().load(blockIcon(block), (t) => { t.colorSpace = THREE.SRGBColorSpace; }));
       return;
     }
@@ -185,6 +185,15 @@ export class Hand {
     if (def.cross) { this._plane(makeTextureSet(def.faces[0]).map); return; }
     if (this.plantMesh) this.plantMesh.visible = false;
     this.blockMesh.material = def.faces.map((key) => {
+      // bloco colorido: material próprio com a cor (a textura é a mesma)
+      if (def.tint) {
+        const tk = key + '#' + block;
+        if (!this.blockMats[tk]) {
+          const t = makeTextureSet(key);
+          this.blockMats[tk] = new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, roughnessMap: t.roughnessMap, color: new THREE.Color(...def.tint), transparent: key === 'glass' });
+        }
+        return this.blockMats[tk];
+      }
       if (!this.blockMats[key]) {
         const t = makeTextureSet(key);
         const mat = new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, roughnessMap: t.roughnessMap });
