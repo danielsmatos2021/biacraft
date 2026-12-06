@@ -191,6 +191,12 @@ cada um vê só os seus veículos).
 Peças com formato próprio (shapes.js). Ficam viradas para quem coloca, e os móveis têm tamanho real em metros
 (com blocos de 50 cm a cama ocupa 2×4 células, a mesa 2×2, o guarda-roupa 2×1×4).
 
+**Girar** (tecla **R** ou botão 🔄 no tablet): mirando uma escada, painel, janela ou móvel, gira a peça 90° (o móvel
+só gira se couber). Sem peça na mira, gira as próximas peças que você colocar.
+
+Com o menu aberto (Esc) o jogo fica **pausado**: bichos, monstros, fome, plantas e a hora do dia param
+(no multijogador o mundo continua para os outros).
+
 - **Escadas** de madeira, pedregulho, tijolo e tijolos de pedra (6 blocos em degrau → 4). Sobem-se andando.
 - **Lajes** (meio bloco) de madeira, pedregulho, tijolos de pedra e pedra polida (3 em linha → 6).
 - **Porta** (6 tábuas, 2×3): coloca uma porta de 1 m × 2 m; clique direito abre e fecha (a folha inteira gira na dobradiça, para o lado oposto de quem abre).
@@ -204,8 +210,15 @@ Peças com formato próprio (shapes.js). Ficam viradas para quem coloca, e os m�
 - **Tocha**: fica no que você clicar — em pé no chão (ou em cima de cerca, mesa…), de cabeça para baixo no teto
   e inclinada na parede. Se o bloco que a segura quebrar, ela cai junto.
 - **Janela** (graveto + vidro + graveto → 2): vidro com moldura; janelas vizinhas se juntam numa janela maior.
+- **Painel** de madeira, mármore ou ferro (3 em coluna → 6): placa fina. Clicando numa parede fica paralelo a ela e
+  encosta; no chão fica atravessado na sua frente, como divisória ou placa.
+- **Telhado** (6 telhas em degrau → 8): rampa de telha que se vira sozinha. Monte em fileiras subindo para o meio:
+  cada peça sobe para o lado onde há telhado mais alto (ou parede), e no topo, com telhado descendo dos dois lados,
+  vira cumeeira. A **Telha (bloco)** continua sendo o bloco cheio.
+- **Pilar** de pedra polida, mármore ou tronco (5 em cruz → 4): coluna fina com base e capitel; pilares empilhados
+  viram uma coluna só.
 
-Os ids 160–247 são dessas peças (100–159 ficam para itens). Cada direção é um id; o móvel guarda o modelo na
+Os ids 160–254 e 97–99 (pilares) são dessas peças (100–159 ficam para itens); só sobra o id 255. Cada direção é um id; o móvel guarda o modelo na
 célula âncora e preenche o resto com `PART` (invisível e sólido). Quebrar qualquer parte remove o móvel inteiro.
 
 ## Onde o jogo fica salvo

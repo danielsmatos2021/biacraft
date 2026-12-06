@@ -1057,10 +1057,40 @@ async function main() {
     const b = world.getBlock(x, y, z);
     return (b === B.AIR || BLOCKS[b].liquid || BLOCKS[b].cross) && !player.intersectsBlock(x, y, z);
   };
+  // girar (R / botão 🔄): gira a peça para onde se olha; sem peça na mira, gira as próximas que forem colocadas
+  let rotExtra = 0;
+  function rotateObject() {
+    const d = target && BLOCKS[target.block];
+    if (d && d.shape && rotateTarget(target.x, target.y, target.z, target.block, d)) return;
+    rotExtra = (rotExtra + 1) % 4;
+    toast(rotExtra ? `🔄 Próximas peças giradas ${rotExtra * 90}°` : '🔄 Próximas peças viradas para você');
+  }
+  function rotateTarget(x, y, z, block, d) {
+    let ok = true;
+    if (d.shape === 'stairs') setCells([[x, y, z, d.base + ((d.rot + 1) % 4)]]);
+    else if (d.shape === 'panel' || d.shape === 'window') setCells([[x, y, z, d.base + (d.axis ^ 1)]]);
+    else if (d.shape === 'furniture' && d.model !== 'table') {
+      // tira as partes velhas e procura a próxima direção em que o móvel cabe (girando em volta da âncora)
+      const old = footprint(block).slice(1).map(([dx, dy, dz]) => [x + dx, y + dy, z + dz]).filter((c) => world.getBlock(...c) === B.PART);
+      const own = new Set(old.map((c) => c.join(',')));
+      ok = false;
+      for (let k = 1; k < 4 && !ok; k++) {
+        const r = (d.rot + k) % 4, fid = d.bed ? bedId(r) : d.base + r;
+        const cells = footprint(fid).slice(1).map(([dx, dy, dz]) => [x + dx, y + dy, z + dz]);
+        if (!cells.every((c) => own.has(c.join(',')) || freeCell(...c))) continue;
+        const keep = new Set(cells.map((c) => c.join(',')));
+        setCells([...old.filter((c) => !keep.has(c.join(','))).map((c) => [...c, B.AIR]), [x, y, z, fid], ...cells.map((c) => [...c, B.PART])]);
+        ok = true;
+      }
+      if (!ok) { toast('Sem espaço para girar aqui'); return true; }
+    } else return false; // cercas, pilares, lajes, portas…: não têm o que girar
+    if (ok) { hand.swing(); audio.place(soundOf(block)); }
+    return true;
+  }
   // células [x, y, z, id] que a peça vai ocupar (a primeira é onde se clicou), ou null se não couber
   function shapedCells(id, x, y, z) {
     const d = BLOCKS[id];
-    let r = rotFromYaw(player.yaw);
+    let r = (rotFromYaw(player.yaw) + rotExtra) % 4;
     if (d.shape === 'slab' || d.shape === 'carpet') return [[x, y, z, id]];
     if (d.shape === 'stairs') return [[x, y, z, id + r]];
     if (d.shape === 'ladder') {
@@ -1078,6 +1108,12 @@ async function main() {
       return out;
     }
     if (d.shape === 'window') return [[x, y, z, B.WINDOW + (r % 2)]];
+    if (d.shape === 'panel') {
+      // clicou numa parede: o painel fica paralelo a ela (e encosta); no chão/teto: atravessado na frente de quem coloca
+      const n = target && target.normal;
+      const axis = n && n[2] ? 0 : n && n[0] ? 1 : r % 2;
+      return [[x, y, z, d.base + axis]];
+    }
     if (d.shape === 'fence') {
       // cerca/muro: coluna de 1 m de altura
       const out = [[x, y, z, id]];
@@ -1533,6 +1569,7 @@ async function main() {
     if (e.code === 'KeyH') quests.toggleHidden();
     if (e.code === 'KeyG') emote('wave');
     if (e.code === 'KeyB') markHere();
+    if (e.code === 'KeyR') rotateObject();
     updateHud();
   });
 
@@ -1722,6 +1759,7 @@ async function main() {
       menu: () => unlock(),
       view: () => { view = (view + 1) % 3; toast(VIEW_NAMES[view]); applyView(); },
       chat: () => openChat(),
+      rotate: () => rotateObject(),
     });
     // tocar na barra rápida escolhe o bloco
     barCells.forEach((el, i) => el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); selectSlot(i); }));
@@ -1749,6 +1787,22 @@ async function main() {
 
   // ---------- Loop ----------
   const minimap = new Minimap(world, $('#minimap'));
+  // relógio do jogo (canto de cima, embaixo do minimapa): ponteiros, sol/lua e as horas
+  const clockEl = $('#clock');
+  clockEl.innerHTML = '<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#fdfaf0" stroke="#5b4630" stroke-width="3"/>' +
+    [0, 1, 2, 3].map((i) => `<rect x="19" y="4" width="2" height="5" fill="#5b4630" transform="rotate(${i * 90} 20 20)"/>`).join('') +
+    '<line id="clock-h" x1="20" y1="20" x2="20" y2="11" stroke="#2c2c32" stroke-width="3.2" stroke-linecap="round"/>' +
+    '<line id="clock-m" x1="20" y1="20" x2="20" y2="7" stroke="#c0392b" stroke-width="2" stroke-linecap="round"/>' +
+    '<circle cx="20" cy="20" r="2.2" fill="#2c2c32"/></svg><span class="ico"></span><span class="txt"></span>';
+  const clockH = clockEl.querySelector('#clock-h'), clockM = clockEl.querySelector('#clock-m');
+  function updateClock(h, m) {
+    clockH.setAttribute('transform', `rotate(${((h % 12) + m / 60) * 30} 20 20)`);
+    clockM.setAttribute('transform', `rotate(${m * 6} 20 20)`);
+    clockEl.querySelector('.ico').textContent = h >= 6 && h < 18 ? '☀️' : '🌙';
+    clockEl.querySelector('.txt').textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  }
+  clockEl.title = 'Hora do jogo';
+  updateClock(Math.floor(env.time * 24), Math.floor((env.time * 24 % 1) * 60));
   const clock = new THREE.Clock();
   let titleT = 0, depthDone = false;
   const underwaterColor = new THREE.Color(0x0d3a4a);
@@ -1812,9 +1866,18 @@ async function main() {
     }
   }
 
+  // menu aberto (Esc / Continuar): o jogo para — bichos, monstros, fome, plantas, água e a hora do dia.
+  // No multijogador o mundo é de todos e continua andando.
+  const menuEl = $('#menu');
+  let wasPaused = false;
   function frame() {
     requestAnimationFrame(frame);
-    const dt = Math.min(clock.getDelta(), 0.1);
+    const gamePaused = started && menuEl.style.display === 'flex';
+    if (gamePaused !== wasPaused) {
+      wasPaused = gamePaused;
+      $('#paused-note').textContent = gamePaused ? (net ? '👥 No multijogador o jogo continua para os outros' : '⏸️ Jogo pausado') : '';
+    }
+    const dt = gamePaused && !net ? (clock.getDelta(), 0) : Math.min(clock.getDelta(), 0.1);
     shared.time.value += dt;
 
     const was = { ground: player.onGround, vy: player.vel.y, water: player.inWater };
@@ -1925,12 +1988,12 @@ async function main() {
       $('#debug').textContent =
         `${fps} FPS  ·  XYZ ${player.pos.x.toFixed(1)} ${player.pos.y.toFixed(1)} ${player.pos.z.toFixed(1)} m  ·  bloco ${S * 100} cm  ·  ` +
         `chunks ${world.chunks.size}  ·  ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-      $('#clock').textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      updateClock(h, m);
     }
   }
   frame();
   window.__game = { world, player, env, renderer, camera, scene, bloom, settings, applySettings, hand, inv, invUI, audio, mobs, minimap, character, stats, containers, physics, net, remotes, sendPlayerData, drops, weather, music, quests, markers, farming, signs, damagePlayer, get dead() { return dead; }, setView: (v) => { view = v; applyView(); }, get target() { return target; }, get mine() { return mine; },
-    placeShaped: (id, x, y, z) => { const c = shapedCells(id, x, y, z); if (c) setCells(c); return c; }, toggleDoor, sitOn, arrows, mobs, drops, vehicles, weather, useTreasureMap, openChest, inv, markers, getTreasure: () => treasure };
+    placeShaped: (id, x, y, z) => { const c = shapedCells(id, x, y, z); if (c) setCells(c); return c; }, rotateAt: (x, y, z) => { const b = world.getBlock(x, y, z); return rotateTarget(x, y, z, b, BLOCKS[b]); }, toggleDoor, sitOn, arrows, mobs, drops, vehicles, weather, useTreasureMap, openChest, inv, markers, getTreasure: () => treasure };
 }
 
 // aparência do personagem (menu "Seu personagem")

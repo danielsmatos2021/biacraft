@@ -1,0 +1,21 @@
+{
+  "cell": 0.5,
+  "tile": 64,
+  "width": 5632,
+  "height": 6464,
+  "tilesX": 88,
+  "tilesZ": 101,
+  "x0": -2000.5,
+  "z0": -1600.5,
+  "heightStep": 2,
+  "styles": {
+    "house": 1,
+    "tower": 2,
+    "office": 3,
+    "industrial": 4,
+    "public": 5,
+    "stadium": 6
+  },
+  "source": "© colaboradores do OpenStreetMap (ODbL), via Overpass API",
+  "buildings": 4018
+}

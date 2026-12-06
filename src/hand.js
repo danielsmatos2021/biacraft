@@ -54,8 +54,8 @@ export class Hand {
       color: 0xd9a383, roughness: 0.55, sheen: 0.4, sheenColor: new THREE.Color(0xffc0a0),
     });
 
-    const sleeve = new THREE.Mesh(new RoundedBoxGeometry(0.15, 0.15, 0.40, 3, 0.04), sleeveMat);
-    sleeve.position.z = -0.10;
+    const sleeve = new THREE.Mesh(new RoundedBoxGeometry(0.15, 0.15, 0.13, 3, 0.04), sleeveMat); // braço curto: só o punho aparece
+    sleeve.position.z = -0.235;
     const cuff = new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.16, 0.05, 3, 0.02), sleeveMat);
     cuff.position.z = -0.31;
     const hand = new THREE.Group();
@@ -69,7 +69,7 @@ export class Hand {
     hand.add(palm, thumb, fingers);
     this.arm = new THREE.Group();
     this.arm.add(sleeve, cuff, hand);
-    this.arm.scale.setScalar(0.85); // braço/mão menores
+    this.arm.scale.setScalar(0.72); // braço/mão menores
     this.pivot.add(this.arm);
 
     // bloco segurado
@@ -242,7 +242,8 @@ export class Hand {
     const by = -Math.abs(Math.sin(bob)) * 0.022 * walk;
     const breathe = Math.sin(this.time * 1.6) * 0.004;
 
-    this.pivot.position.set(0.33 + bx - s2 * 0.1, -0.165 + by + breathe - eq * 0.35 + s * 0.05, -0.18 - s * 0.10);
+    // mais baixo e mais para o canto: aparece só a mão e parte do que ela segura
+    this.pivot.position.set(0.38 + bx - s2 * 0.1, -0.27 + by + breathe - eq * 0.35 + s * 0.07, -0.2 - s * 0.10);
     this.pivot.rotation.set(0.22 - s * 0.9 + s2 * 0.2, 0.28 + s2 * 0.35, -0.08 + s * 0.2, 'YXZ');
     // comendo: leva o item para a frente da boca e balança
     this.eatK += ((eating ? 1 : 0) - this.eatK) * Math.min(1, dt * 10);

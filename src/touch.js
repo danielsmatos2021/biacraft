@@ -36,6 +36,7 @@ export class TouchControls {
       <div id="t-actions">
         <button data-k="place" class="big" aria-label="Colocar / usar">🧱<small>colocar</small></button>
         <button data-k="break" class="big" aria-label="Quebrar">⛏️<small>quebrar</small></button>
+        <button data-k="rotate" aria-label="Girar">🔄</button>
         <button data-k="down" aria-label="Descer">⬇️</button>
         <button data-k="jump" class="big" aria-label="Pular">⬆️<small>pular</small></button>
       </div>`;
@@ -79,6 +80,7 @@ export class TouchControls {
     tap('menu', () => cb.menu());
     tap('inv', () => cb.inventory());
     tap('view', () => cb.view());
+    tap('rotate', () => cb.rotate && cb.rotate());
     tap('chat', () => cb.chat && cb.chat());
     tap('fly', () => { player.flying = !player.flying; player.vel.y = 0; });
     tap('run', () => { player.sprintToggle = !player.sprintToggle; });

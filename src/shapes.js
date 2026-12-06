@@ -113,6 +113,8 @@ export function shapeBoxes(id, mask = 0) {
   let out = [];
   if (d.shape === 'fence' || d.shape === 'gate' || d.shape === 'window' || d.shape === 'door') out = linkedBoxes(d, mask, false);
   else if (d.shape === 'rail') out = railBoxes(mask);
+  else if (d.shape === 'panel' || d.shape === 'pillar') out = plateBoxes(d, mask).map((b) => ({ b, k, t }));
+  else if (d.shape === 'roof') out = roofBoxes(mask).map((b) => ({ b, k, t }));
   else if (d.shape === 'stairs') out = [box(r, 0, 0, 0, 1, 0.5, 1, k, t), box(r, 0, 0.5, 0.5, 1, 1, 1, k, t)];
   else if (d.shape === 'slab') out = [box(0, 0, 0, 0, 1, 0.5, 1, k, t)];
   else if (d.shape === 'carpet') out = [box(0, 0, 0, 0, 1, Math.min(d.thick ? 0.4 : 0.12, (d.thick || 0.03) / S), 1, k, t)];
@@ -144,6 +146,14 @@ const sameColumn = (d, nb) => (d.shape === 'gate' ? BLOCKS[nb]?.base === d.base 
 export function maskAt(get, x, y, z, id) {
   const d = BLOCKS[id];
   if (d.shape === 'rail') return railMask(get, x, y, z);
+  if (d.shape === 'panel') {
+    // parede atrás (bit 0) ou na frente (bit 1) do painel: ele encosta nela
+    const [nx, nz] = d.axis === 0 ? [0, 1] : [1, 0];
+    const wall = (b) => { const w = BLOCKS[b]; return !!w && w.solid && w.opaque && !w.shape; };
+    return (wall(get(x - nx, y, z - nz)) ? 1 : 0) | (wall(get(x + nx, y, z + nz)) ? 2 : 0);
+  }
+  if (d.shape === 'roof') return roofDir(get, x, y, z);
+  if (d.shape === 'pillar') return (BLOCKS[get(x, y + 1, z)]?.shape === 'pillar' ? 16 : 0) | (BLOCKS[get(x, y - 1, z)]?.shape === 'pillar' ? 32 : 0);
   if (d.shape !== 'fence' && d.shape !== 'gate' && d.shape !== 'window' && d.shape !== 'door') return 0;
   let m = 0;
   if (d.shape === 'door') {
@@ -307,11 +317,69 @@ function railBoxes(m) {
   return out;
 }
 
+// painel: placa de 6 cm (no mínimo 1/8 do bloco) encostada na parede, ou no meio da célula se não houver parede.
+// pilar: coluna de 1/2 bloco (no máximo 30 cm) com base e capitel mais largos onde a coluna começa e termina.
+function plateBoxes(d, m) {
+  if (d.shape === 'panel') {
+    const th = Math.max(0.125, Math.min(0.25, 0.06 / S));
+    const p0 = m & 1 ? 0 : m & 2 ? 1 - th : 0.5 - th / 2;
+    return [d.axis === 0 ? [0, 0, p0, 1, 1, p0 + th] : [p0, 0, 0, p0 + th, 1, 1]];
+  }
+  const w = Math.min(0.5, 0.3 / S) / 2, cw = Math.min(0.4, w + 0.12), ch = Math.min(0.25, 0.08 / S);
+  const out = [[0.5 - w, 0, 0.5 - w, 0.5 + w, 1, 0.5 + w]];
+  if (!(m & 32)) out.push([0.5 - cw, 0, 0.5 - cw, 0.5 + cw, ch, 0.5 + cw]);
+  if (!(m & 16)) out.push([0.5 - cw, 1 - ch, 0.5 - cw, 0.5 + cw, 1, 0.5 + cw]);
+  return out;
+}
+
+// telhado: máscara 0..3 = lado (SIDES) para onde ele sobe; 4 = cumeeira (desce para os dois lados de um eixo, 5 = do outro)
+const isRoof = (b) => BLOCKS[b]?.shape === 'roof';
+function roofDir(get, x, y, z) {
+  const score = SIDES.map(([dx, dz]) => {
+    let v = 0;
+    if (isRoof(get(x + dx, y + 1, z + dz))) v += 3;            // telhado mais alto para lá
+    const nb = BLOCKS[get(x + dx, y, z + dz)];
+    if (nb && nb.solid && nb.opaque && !nb.shape) v += 2;       // parede/bloco cheio para lá
+    if (isRoof(get(x - dx, y - 1, z - dz))) v += 2;            // telhado mais baixo do outro lado
+    return v;
+  });
+  // os dois lados de um eixo têm telhado mais baixo e nada acima: cumeeira
+  const low = SIDES.map(([dx, dz]) => isRoof(get(x + dx, y - 1, z + dz)) && !isRoof(get(x + dx, y + 1, z + dz)));
+  if (low[0] && low[1] && !(score[0] >= 3 || score[1] >= 3)) return 5;
+  if (low[2] && low[3] && !(score[2] >= 3 || score[3] >= 3)) return 4;
+  let best = 2, bv = 0; // sem vizinhos: sobe para -Z (norte)
+  score.forEach((v, i) => { if (v > bv) { bv = v; best = i; } });
+  return best;
+}
+// degraus finos imitando a rampa (4 degraus de 1/4)
+function roofBoxes(m) {
+  const n = 4, out = [];
+  if (m >= 4) {
+    // cumeeira: sobe dos dois lados até o meio (m = 4: lados ±X… eixo ao longo de Z; m = 5: ao longo de X)
+    for (let i = 0; i < n / 2; i++) {
+      const h = (i + 1) / (n / 2), a = i / n, b = 1 - i / n;
+      out.push(m === 5 ? [a, 0, 0, b, h, 1] : [0, 0, a, 1, h, b]);
+    }
+    return out;
+  }
+  const [dx, dz] = SIDES[m];
+  for (let i = 0; i < n; i++) {
+    const h = (i + 1) / n, f = i / n; // degrau i começa a f do lado baixo
+    if (dx > 0) out.push([f, 0, 0, 1, h, 1]);
+    else if (dx < 0) out.push([0, 0, 0, 1 - f, h, 1]);
+    else if (dz > 0) out.push([0, 0, f, 1, h, 1]);
+    else out.push([0, 0, 0, 1, h, 1 - f]);
+  }
+  return out;
+}
+
 // caixas de colisão dentro da célula (em blocos); null = célula inteira
 export function hitBoxes(id, mask = 0) {
   const d = BLOCKS[id];
   if (d.shape === 'fence' || d.shape === 'gate' || d.shape === 'window' || d.shape === 'door') return linkedBoxes(d, mask, true);
   if (d.shape === 'stairs' || d.shape === 'slab') return shapeBoxes(id).map((x) => x.b);
+  if (d.shape === 'panel' || d.shape === 'pillar') return plateBoxes(d, mask);
+  if (d.shape === 'roof') return roofBoxes(mask);
   return null;
 }
 
@@ -328,6 +396,9 @@ export function iconBoxes(id) {
     if (d.shape === 'stairs') list = [[0, 0, 0, 1, 0.5, 1], [0, 0.5, 0.5, 1, 1, 1]];
     else if (d.shape === 'slab') list = [[0, 0, 0, 1, 0.5, 1]];
     else if (d.shape === 'carpet') list = [[0, 0, 0, 1, 0.1, 1]];
+    else if (d.shape === 'panel') list = [[0, 0, 0.44, 1, 1, 0.56]];
+    else if (d.shape === 'roof') list = [0, 1, 2, 3].map((i) => [0, 0, i / 4, 1, 1 - i / 4, 1]);
+    else if (d.shape === 'pillar') list = [[0.32, 0, 0.32, 0.68, 1.4, 0.68], [0.2, 0, 0.2, 0.8, 0.12, 0.8], [0.2, 1.28, 0.2, 0.8, 1.4, 0.8]];
     else if (d.shape === 'door') list = [[0.1, 0, 0.45, 0.9, 1.8, 0.55]];
     else if (d.shape === 'fence' && d.wall) list = [[0.3, 0, 0.3, 0.7, 1.06, 0.7], [-0.4, 0, 0.37, 0.3, 0.8, 0.63], [0.7, 0, 0.37, 1.4, 0.8, 0.63]];
     else if (d.shape === 'fence') list = [[0.41, 0, 0.41, 0.59, 1, 0.59], [-0.4, 0.32, 0.46, 0.41, 0.42, 0.54], [0.59, 0.32, 0.46, 1.4, 0.42, 0.54], [-0.4, 0.7, 0.46, 0.41, 0.8, 0.54], [0.59, 0.7, 0.46, 1.4, 0.8, 0.54]];

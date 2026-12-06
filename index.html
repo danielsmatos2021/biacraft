@@ -115,7 +115,11 @@
     #debug.show { display: block; }
     #topright { position: fixed; top: 10px; right: 12px; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; pointer-events: none; }
     #minimap { border-radius: 50%; box-shadow: 0 2px 10px rgba(0,0,0,0.5); margin-bottom: 4px; }
-    #clock { font-size: 14px; text-shadow: 0 1px 3px #000; opacity: 0.85; }
+    #paused-note { font-size: 15px; font-weight: 600; margin: 4px 0 2px; opacity: 0.9; }
+    #paused-note:empty { display: none; }
+    #clock { display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 4px; border-radius: 999px; background: rgba(0,0,0,0.38); font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px #000; }
+    #clock svg { width: 30px; height: 30px; display: block; }
+    #clock .ico { font-size: 15px; }
     #online { font-size: 12px; text-shadow: 0 1px 3px #000; opacity: 0.85; }
     #chat { position: fixed; left: 14px; bottom: 120px; width: 420px; max-width: 45vw; pointer-events: none; }
     #chat-log div { font-size: 13px; padding: 2px 8px; margin-top: 2px; background: rgba(0,0,0,0.35); border-radius: 5px; text-shadow: 0 1px 2px #000; width: fit-content; max-width: 100%; transition: opacity 1s; }
@@ -168,6 +172,7 @@
     #t-actions [data-k=break] { right: 96px; bottom: 30px; }
     #t-actions [data-k=place] { right: 30px; bottom: 112px; }
     #t-actions [data-k=down] { right: 120px; bottom: 130px; }
+    #t-actions [data-k=rotate] { right: 150px; bottom: 200px; width: 52px; height: 52px; font-size: 22px; }
     #t-stick { position: absolute; left: 130px; bottom: 150px; width: 130px; height: 130px; margin: -65px 0 -65px -65px; border-radius: 50%;
       border: 2px solid rgba(255,255,255,0.25); background: rgba(10,14,18,0.2); opacity: 0.55; }
     #t-stick.active { opacity: 1; margin: -65px 0 0 -65px; }
@@ -277,6 +282,7 @@
       <h1>BiaCraft</h1>
       <div class="sub">construa o seu mundo, bloco por bloco</div>
       <div id="world-title"></div>
+      <div id="paused-note"></div>
       <button id="play">Jogar</button>
       <nav id="menu-tabs">
         <button data-page="worlds">🌍 Mundos</button>
@@ -393,12 +399,12 @@
         <h3>Controles</h3>
         <div class="touch-help">
       <b>Esquerda:</b> arraste para andar · <b>Direita:</b> arraste para olhar · ⛏️ segure para quebrar · 🧱 colocar / usar mesa / comer (segure)<br />
-      🎒 inventário · 🕊️ voar · 🏃 correr · 🎥 câmera · ☰ menu · toque na barra de baixo para escolher o bloco
+      🔄 girar peça · 🎒 inventário · 🕊️ voar · 🏃 correr · 🎥 câmera · ☰ menu · toque na barra de baixo para escolher o bloco
     </div>
     <div class="keys">
       <kbd>W A S D</kbd> mover · <kbd>Espaço</kbd> pular/nadar · <kbd>Shift</kbd> correr · <kbd>F</kbd> voar (Espaço/Shift sobe/desce) · <kbd>M</kbd> mapa<br />
       <kbd>Clique esq.</kbd> (segurar) quebrar · <kbd>Clique dir.</kbd> colocar / usar mesa / comer (segurar) · <kbd>Clique meio</kbd> copiar bloco · <kbd>1–9</kbd>/<kbd>roda</kbd> escolher<br />
-      <kbd>E</kbd> inventário · <kbd>Enter</kbd> chat (multijogador) · <kbd>V</kbd> câmera (1ª pessoa / trás / frente) · <kbd>T</kbd> avançar hora · <kbd>P</kbd> pausar o tempo · <kbd>F3</kbd> informações · <kbd>Esc</kbd> menu
+      <kbd>E</kbd> inventário · <kbd>Enter</kbd> chat (multijogador) · <kbd>R</kbd> girar peça · <kbd>V</kbd> câmera (1ª pessoa / trás / frente) · <kbd>T</kbd> avançar hora · <kbd>P</kbd> pausar o tempo · <kbd>F3</kbd> informações · <kbd>Esc</kbd> menu
     </div>
       </div>
     </div>

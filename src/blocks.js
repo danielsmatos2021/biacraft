@@ -91,7 +91,7 @@ GLASS_COLORS.forEach((c, i) => {
 BLOCKS[B.DARK_PLANKS]  = { name: 'Tábuas escuras', solid: true, opaque: true, faces: all('planks'), tint: [0.55, 0.42, 0.34], color: '#5e4430' };
 BLOCKS[B.LIGHT_PLANKS] = { name: 'Tábuas claras', solid: true, opaque: true, faces: all('planks'), tint: [1.3, 1.22, 1.05], color: '#d8bf8e' };
 BLOCKS[B.MARBLE]       = { name: 'Mármore', solid: true, opaque: true, faces: all('marble'), color: '#ecebe6' };
-BLOCKS[B.ROOF]         = { name: 'Telha', solid: true, opaque: true, faces: all('roof_tiles'), color: '#a8482c' };
+BLOCKS[B.ROOF]         = { name: 'Telha (bloco)', solid: true, opaque: true, faces: all('roof_tiles'), color: '#a8482c' };
 BLOCKS[B.SMOOTH_STONE] = { name: 'Pedra polida', solid: true, opaque: true, faces: all('smooth_stone'), color: '#8e8e8e' };
 BLOCKS[B.LAMP]         = { name: 'Luminária', solid: true, opaque: true, faces: all('lamp'), light: true, glow: true, color: '#f5d98a' };
 BLOCKS[B.PUMPKIN]      = { name: 'Abóbora', solid: true, opaque: true, faces: column('pumpkin_side', 'pumpkin_top'), color: '#e0811c' };
@@ -268,7 +268,26 @@ B.TARGET = take(1);
 BLOCKS[B.TARGET] = { name: 'Alvo', solid: true, opaque: true, faces: all('target'), sound: 'snow', color: '#e04a3c', mine: [0.6, null] };
 B.RAIL = take(1);
 BLOCKS[B.RAIL] = { name: 'Trilho', solid: false, opaque: false, shape: 'rail', k: 'iron_block', sound: 'stone', color: '#8c8c8c', mine: [0.7, 'pickaxe'] };
+// painel (placa fina de parede/divisória; eixo 0 = ao longo de X, 1 = ao longo de Z) e pilar (coluna fina)
+// O painel encosta sozinho na parede que estiver atrás ou na frente; o pilar ganha base e capitel nas pontas.
+const PANEL_MATS = [['de madeira', 'planks', '#a07a4a', [1, 'axe'], 'wood'], ['de mármore', 'marble', '#ecebe6', [1, 'pickaxe', true], 'stone'], ['de ferro', 'iron_block', '#c8ccd0', [2, 'pickaxe', true], 'stone']];
+B.PANEL = take(6);
+PANEL_MATS.forEach(([nm, k, col, mine, snd], j) => {
+  for (let i = 0; i < 2; i++) BLOCKS[B.PANEL + j * 2 + i] = { name: 'Painel ' + nm, solid: true, opaque: false, shape: 'panel', axis: i, k, color: col, mine, sound: snd, base: B.PANEL + j * 2, ...(i ? { hidden: true } : {}) };
+});
+const PILLAR_MATS = [['de pedra', 'smooth_stone', '#8e8e8e', [1.5, 'pickaxe', true], 'stone'], ['de mármore', 'marble', '#ecebe6', [1.5, 'pickaxe', true], 'stone'], ['de madeira', 'log_side', '#7a5a3a', [2, 'axe'], 'wood']];
+// os ids 160..255 acabaram: os pilares usam 97..99 (fim da faixa dos blocos antigos)
+B.PILLAR = 97;
+PILLAR_MATS.forEach(([nm, k, col, mine, snd], j) => {
+  const [hard, tool, needsTool] = mine;
+  BLOCKS[B.PILLAR + j] = { name: 'Pilar ' + nm, solid: true, opaque: false, shape: 'pillar', k, color: col, sound: snd, base: B.PILLAR + j, faces: all(k), hard, tool, needsTool: !!needsTool, minTier: null };
+});
+// telhado inclinado: um id só; a inclinação sai dos vizinhos (shapes.js, roofDir): sobe para o lado onde há telhado
+// mais alto ou parede, e vira cumeeira quando os dois lados descem
+B.ROOF_SLOPE = take(1);
+BLOCKS[B.ROOF_SLOPE] = { name: 'Telhado', solid: true, opaque: false, shape: 'roof', k: 'roof_tiles', sound: 'stone', color: '#a8482c', mine: [1.5, 'pickaxe', true] };
 export const LAST_BLOCK = nid - 1;
+if (LAST_BLOCK > 255) throw new Error('ids de bloco passaram de 255');
 // bloco base (o que vai para o inventário) e dados de mineração das peças novas
 for (let id = 160; id < nid; id++) {
   const d = BLOCKS[id];

@@ -16,13 +16,13 @@ export const PALETTE = [B.GRASS, B.DIRT, B.STONE, B.COBBLE, B.GRAVEL, B.SAND, B.
   I.BUCKET, I.WATER_BUCKET, B.WATER, I.WOOD_SWORD, I.STONE_SWORD, I.IRON_PICKAXE, I.IRON_AXE, I.IRON_SHOVEL, I.IRON_SWORD, I.WOOD_PICKAXE, I.WOOD_AXE, I.WOOD_SHOVEL, I.STONE_PICKAXE, I.STONE_AXE, I.STONE_SHOVEL,
   // objetos novos
   ...COLORS.map((_, i) => B.WOOL_C + i), ...Array.from({ length: 11 }, (_, i) => B.CONCRETE_C + i), ...GLASS_COLORS.map((_, i) => B.GLASS_C + i),
-  B.DARK_PLANKS, B.LIGHT_PLANKS, B.MARBLE, B.ROOF, B.SMOOTH_STONE, B.CHECKER, B.RAINBOW, B.ICE, B.LAMP, B.PUMPKIN, B.JACK_O_LANTERN,
+  B.DARK_PLANKS, B.LIGHT_PLANKS, B.MARBLE, B.ROOF, B.ROOF_SLOPE, B.SMOOTH_STONE, B.CHECKER, B.RAINBOW, B.ICE, B.LAMP, B.PUMPKIN, B.JACK_O_LANTERN,
   B.MELON, B.HAY, B.GOLD_ORE, B.GOLD_BLOCK, B.BOUNCE, B.NOTE, B.MUSHROOM_RED, B.MUSHROOM_BROWN, B.FLOWER_BLUE, B.FLOWER_PINK, B.FLOWER_WHITE,
   I.GOLD_INGOT, I.MELON_SLICE, I.PUMPKIN_PIE, I.MUSHROOM_STEW, I.GOLDEN_APPLE,
   // casa e móveis
   ...[0, 1, 2, 3].map((i) => B.STAIRS + i * 4), ...[0, 1, 2, 3].map((i) => B.SLAB + i), B.DOOR, B.LADDER,
   I.BOW, I.CROSSBOW, I.ARROW, I.SPEAR, I.BRUSH, I.TREASURE_MAP, I.BOAT, I.MINECART, B.RAIL, B.TARGET, B.SNOW_LAYER,
-  B.FENCE, B.FENCE + 1, B.FENCE + 2, B.FENCE + 3, B.GATE, B.WINDOW,
+  B.FENCE, B.FENCE + 1, B.FENCE + 2, B.FENCE + 3, B.GATE, B.WINDOW, B.PANEL, B.PANEL + 2, B.PANEL + 4, B.PILLAR, B.PILLAR + 1, B.PILLAR + 2,
   B.CHAIR, B.DINING_TABLE, B.WARDROBE, ...SOFA_COLORS.map((_, i) => B.SOFA + i * 4), ...Array.from({ length: 11 }, (_, i) => B.CARPET + i)];
 
 // "tintas" de cada cor (mesma ordem de COLORS em blocks.js)
@@ -88,6 +88,7 @@ export const RECIPES = [
   { in: [B.PLANKS, B.FLOWER_WHITE], out: B.LIGHT_PLANKS, n: 2 },
   { in: [B.STONE, B.STONE, B.SAND, B.SAND], out: B.MARBLE, n: 2 },
   { shape: ['###'], key: { '#': B.BRICK }, out: B.ROOF, n: 4 },
+  { shape: ['#  ', '## ', '###'], key: { '#': B.ROOF }, out: B.ROOF_SLOPE, n: 8 },
   { shape: ['GGG', 'GTG', 'GGG'], key: { G: B.GLASS, T: B.TORCH }, out: B.LAMP, n: 2 },
   { in: [B.PUMPKIN, B.TORCH], out: B.JACK_O_LANTERN, n: 1 },
   { shape: ['WWW', 'WWW', 'WWW'], key: { W: I.WHEAT }, out: B.HAY, n: 1 },
@@ -116,6 +117,8 @@ export const RECIPES = [
   { shape: ['###', '###'], key: { '#': B.BRICK }, out: B.FENCE + 3, n: 6 },
   { shape: ['|#|', '|#|'], key: { '#': B.PLANKS, '|': I.STICK }, out: B.GATE, n: 1 },
   { shape: ['|G|'], key: { G: B.GLASS, '|': I.STICK }, out: B.WINDOW, n: 2 },
+  ...[B.PLANKS, B.MARBLE, I.IRON_INGOT].map((m, i) => ({ shape: ['#', '#', '#'], key: { '#': m }, out: B.PANEL + i * 2, n: 6 })),
+  ...[B.SMOOTH_STONE, B.MARBLE, B.LOG].map((m, i) => ({ shape: [' # ', '###', ' # '], key: { '#': m }, out: B.PILLAR + i, n: 4 })),
   { shape: ['W', '|', '|'], key: { W: B.WOOL, '|': I.STICK }, out: I.BRUSH, n: 1 },
   // aventura
   { shape: ['FW'], key: { F: I.FEATHER, W: B.WOOL }, out: I.TREASURE_MAP, n: 1 },
